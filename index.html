@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATTACK إدارة الأكاديمية</title>
+<meta name="theme-color" content="#00163E"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Design system copied from the ATTACK Tournament Management System so both apps look the same:
+   navy sidebar with orange active item, AT(T)ACK wordmark, Cairo type, white cards, navy-header tables, soft badges. */
+:root{
+  --navy-d:#00163E; --navy:#002362; --orange-d:#D84F00; --orange:#FC6C1D; --white:#fff; --bg:#F3F4F6;
+  --text:#101828; --muted:#667085; --border:#E4E7EC; --navy-l:#EAF0F8; --orange-l:#FFF1E9;
+  --gold:#C9A227; --silver:#98A2B3; --bronze:#B87333; --green:#12B76A; --red:#D92D20; --amber:#F79009;
+  --radius:14px; --shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.04);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;padding:0;font-family:'Cairo',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+button,input,select,textarea{font-family:inherit;font-size:14px;color:inherit}
+a{color:var(--navy);text-decoration:none}
+.hidden{display:none!important}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:250px;background:linear-gradient(180deg,var(--navy-d),var(--navy));color:#fff;position:fixed;top:0;bottom:0;right:0;display:flex;flex-direction:column;z-index:50;transition:transform .25s}
+.brand{padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
+.brand .logo{font-weight:800;font-size:24px;letter-spacing:2px;color:#fff}
+.brand .logo span{color:var(--orange)}
+.brand .sub{font-size:10.5px;opacity:.75;letter-spacing:.5px;line-height:1.4;margin-top:2px;direction:ltr;text-align:right}
+.nav{flex:1;overflow:auto;padding:10px}
+.nav a{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.82);padding:10px 12px;border-radius:10px;margin-bottom:2px;font-weight:600;cursor:pointer}
+.nav a:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav a.active{background:var(--orange);color:#fff;box-shadow:0 4px 12px rgba(252,108,29,.35)}
+.nav a small{margin-inline-start:auto;font-size:11px;opacity:.7;font-weight:400;direction:ltr}
+.side-foot{padding:12px 14px;border-top:1px solid rgba(255,255,255,.1);font-size:12px}
+.side-foot .u{font-weight:700}.side-foot .r{opacity:.7;margin-bottom:8px}
+.side-foot select{width:100%;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:9px;padding:7px 9px}
+.side-foot select option{color:#101828}
+.main{flex:1;margin-right:250px;min-width:0}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(243,244,246,.92);backdrop-filter:blur(6px);display:flex;align-items:center;gap:12px;padding:12px 24px;border-bottom:1px solid var(--border)}
+.topbar h1{font-size:19px;margin:0;font-weight:800;color:var(--navy-d);white-space:nowrap}
+.topbar .br{font-size:12px;color:var(--muted);font-weight:600}
+.menu-btn{display:none}
+.gsearch{position:relative;margin-inline-start:auto;width:min(380px,45vw)}
+.gsearch input{width:100%;padding:9px 38px 9px 12px;border:1px solid var(--border);border-radius:10px;background:#fff}
+.gsearch .ic{position:absolute;right:11px;top:9px;color:var(--muted)}
+.gsearch .dd{position:absolute;top:44px;right:0;left:0;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.12);max-height:420px;overflow:auto;z-index:60}
+.dd .grp{font-size:11px;color:var(--muted);padding:8px 12px 2px;font-weight:700}
+.dd .it{padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.dd .it:hover{background:var(--navy-l)}
+.content{padding:22px 24px 90px;max-width:1400px}
+.content>h1{margin:0 0 2px;font-size:21px;color:var(--navy-d);line-height:1.4}
+.content>.sub{color:var(--muted);margin:0 0 16px;font-weight:600}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.card h2,.card h3{margin:0 0 12px;font-size:16px;color:var(--navy-d);display:flex;align-items:center;gap:8px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));margin-bottom:16px}
+.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.two{display:grid;gap:16px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.kpi{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow);position:relative;overflow:hidden;font:inherit;color:inherit}
+.kpi .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.kpi .v{font-size:26px;font-weight:800;line-height:1.1;color:var(--navy-d);white-space:nowrap}
+.kpi .l{color:var(--muted);font-size:12.5px;font-weight:600}
+.kpi.navy .ico{background:var(--navy-l);color:var(--navy)}.kpi.orange .ico{background:var(--orange-l);color:var(--orange)}
+.kpi.green .ico{background:#E6F7EF;color:var(--green)}.kpi.red .ico{background:#FEE4E2;color:var(--red)}
+.kpi.amber .ico{background:#FEF0C7;color:#B54708}.kpi.silver .ico{background:#EEF0F3;color:#667085}
+button.kpi{cursor:pointer;text-align:start}button.kpi:hover{border-color:var(--orange)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;background:var(--navy);color:#fff;white-space:nowrap;transition:.15s;text-decoration:none}
+.btn:hover{filter:brightness(1.1)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.o{background:var(--orange)}
+.btn.l{background:#fff;color:var(--navy);border-color:var(--border)}.btn.l:hover{background:var(--navy-l)}
+.btn.s{padding:5px 10px;font-size:12.5px;border-radius:8px}
+.btn.g,.btn.wa{background:var(--green);color:#fff}
+.icon-btn{border:none;background:transparent;cursor:pointer;padding:5px;border-radius:8px;color:var(--muted);display:inline-grid;place-items:center}
+.icon-btn:hover{background:var(--navy-l);color:var(--navy)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.row .grow,.filters .grow{flex:1}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;margin-bottom:16px}
+.filters select,.filters input{padding:7px 10px;border:1px solid var(--border);border-radius:9px;background:#fff;min-width:120px;max-width:240px}
+.filters input[type=search]{max-width:none}
+.filters .lbl{font-weight:700;color:var(--muted);font-size:12.5px;display:flex;align-items:center;gap:5px}
+.tbl-wrap{overflow:auto;border:1px solid var(--border);border-radius:12px;background:#fff;margin-bottom:16px}
+.card .tbl-wrap{margin-bottom:0}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th{background:var(--navy-d);color:#fff;font-weight:700;text-align:right;padding:10px 12px;white-space:nowrap;position:sticky;top:0}
+table.t td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+table.t tr:nth-child(even) td{background:#FAFBFC}
+table.t td.n,table.t th.n{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.t td select,table.t td input{padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:#fff;min-width:110px}
+.empty{padding:36px;text-align:center;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.b-green{background:#E6F7EF;color:#067647}.b-red{background:#FEE4E2;color:#B42318}.b-amber{background:#FEF0C7;color:#93370D}
+.b-navy{background:var(--navy-l);color:var(--navy)}.b-orange{background:var(--orange-l);color:var(--orange-d)}.b-gray{background:#F2F4F7;color:#475467}
+.f{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.f label{font-weight:700;font-size:13px;color:#344054}
+.f input,.f select{padding:9px 11px;border:1px solid #D0D5DD;border-radius:10px;background:#fff;width:100%}
+.f input:focus,.f select:focus{outline:2px solid rgba(252,108,29,.25);border-color:var(--orange)}
+.mbg{position:fixed;inset:0;background:rgba(0,22,62,.45);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:40px 12px;overflow:auto}
+.modal{background:#fff;border-radius:16px;width:min(620px,100%);box-shadow:0 24px 60px rgba(0,0,0,.25);animation:pop .15s ease-out}
+@keyframes pop{from{transform:scale(.97);opacity:0}}
+.modal .mh{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;font-weight:800;font-size:16px;color:var(--navy-d)}
+.modal .mh .x{margin-inline-start:auto}
+.modal .mb{padding:18px 20px;max-height:72vh;overflow:auto}
+.modal .mf{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap}
+.modal .mf .row{margin:0;flex:1}
+#toasts{position:fixed;bottom:18px;left:18px;z-index:200;display:flex;flex-direction:column;gap:8px;max-width:420px}
+.toast{background:var(--navy-d);color:#fff;padding:11px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-weight:600;animation:pop .2s;line-height:1.6}
+.toast.ok{background:#067647}.toast.err{background:var(--red)}.toast.warn{background:#B54708}
+.issue{display:flex;gap:10px;padding:10px 12px;border-radius:10px;margin-bottom:6px;align-items:flex-start;background:var(--navy-l);border:1px solid #C7D7EE}
+.prow{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--border)}
+.prow .nm{font-weight:700}.prow .meta{font-size:12px;color:var(--muted)}.prow .tags{margin-inline-start:auto;display:flex;gap:6px;align-items:center}
+.note{font-size:12.5px;color:var(--muted)}
+/* academy-specific pieces in the same language */
+.gl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) 52px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.gl b{color:var(--navy-d)}.gl small{color:var(--muted);display:block;font-size:12px}
+.bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#F2F4F7}.bar i{display:block;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:10px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px}
+.att{display:grid;gap:8px}
+.ap{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--border);border-radius:12px;background:#fff;box-shadow:var(--shadow)}
+.ap .nm{flex:1;font-weight:700}.ap .nm small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.seg{display:flex;border:1px solid var(--border);border-radius:10px;overflow:hidden;flex:none}
+.seg button{border:0;background:#fff;min-height:38px;min-width:64px;padding:0 10px;cursor:pointer;font-weight:700;color:var(--muted)}
+.seg button+button{border-inline-start:1px solid var(--border)}
+.seg .on.p{background:var(--green);color:#fff}.seg .on.a{background:var(--red);color:#fff}.seg .on.e{background:var(--amber);color:#fff}
+.mg td,.mg th{padding:6px 5px!important;text-align:center!important;font-size:12.5px}.mg td:first-child,.mg th:first-child{text-align:right!important;white-space:nowrap}
+.y{color:#067647;font-weight:800}.x{color:var(--red);font-weight:800}
+.alert{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)}
+.alert b{color:var(--navy-d)}
+.sum{background:var(--navy-l);border-radius:12px;padding:12px;margin:6px 0 12px}
+.sum div{display:flex;justify-content:space-between;gap:10px}.sum .t{font-weight:800;font-size:17px;border-top:1px dashed #C7D7EE;margin-top:6px;padding-top:6px;color:var(--navy-d)}
+.rc{background:#fff;color:#101828;border-radius:12px;border:1px solid #E4E7EC;overflow:hidden}
+.rc .hd{background:linear-gradient(180deg,#00163E,#002362);color:#fff;padding:16px;text-align:center}
+.rc .hd b{display:block;font-size:22px;letter-spacing:2px}.rc .hd b span{color:#FC6C1D}.rc .hd small{font-size:12px;opacity:.85}
+.rc .ttl{background:#FC6C1D;color:#fff;text-align:center;font-weight:800;padding:6px}
+.rc .bd{padding:14px 16px}.rc .rkv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dotted #E4E7EC}
+.rc .rkv span{color:#667085}.rc table{width:100%;border-collapse:collapse;margin-top:10px}.rc th{background:#00163E;color:#fff;padding:7px 10px;text-align:right;font-size:12.5px}.rc td{padding:7px 10px;border-bottom:1px solid #E4E7EC}
+.rc .tot{display:flex;justify-content:space-between;font-weight:800;font-size:18px;padding:10px 0;color:#00163E}
+.rc .ft{font-size:11.5px;color:#667085;text-align:center;border-top:3px solid #FC6C1D;padding:10px}
+.qr{width:74px;height:74px;flex:none}
+.drop{border:2px dashed var(--border);border-radius:14px;padding:22px;text-align:center;background:#FAFBFC}
+details summary{cursor:pointer;font-weight:700;padding:6px 0;color:var(--navy-d)}
+.pv{display:flex;gap:4px;flex-wrap:wrap}.pv input{width:20px;height:20px;accent-color:var(--orange)}
+.overlay{display:none}
+.btn:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid rgba(252,108,29,.5);outline-offset:2px}
+@media (max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.login{min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 20% 10%,#0b2d6b,var(--navy-d) 60%);padding:20px}
+.login .box{background:#fff;border-radius:20px;width:min(420px,100%);padding:30px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.login .logo{text-align:center;font-weight:800;font-size:34px;letter-spacing:3px;color:var(--navy-d)}.login .logo span{color:var(--orange)}
+.login .sub{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.5px;margin-bottom:22px;direction:ltr}
+.login .btn{justify-content:center}
+.demo{margin-top:14px;background:var(--orange-l);color:var(--orange-d);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.9;font-weight:600}
+.pp{min-height:100vh;background:var(--bg)}
+.pp .hero{background:linear-gradient(180deg,var(--navy-d),var(--navy));color:#fff;padding:24px 16px 64px;text-align:center}
+.pp .hero .logo{font-weight:800;font-size:28px;letter-spacing:3px}.pp .hero .logo span{color:var(--orange)}
+.pp .hero h1{font-size:20px;margin:8px 0 4px}.pp .hero p{margin:0;opacity:.8;font-size:13px}
+.pp .wrap{max-width:720px;margin:-46px auto 0;padding:0 14px 40px}
+.kid .top{display:flex;gap:12px;align-items:center}.kid .av{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--navy),var(--orange));color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px;flex:none}
+.kid .pct{margin-inline-start:auto;text-align:center}.kid .pct b{font-size:26px;color:var(--navy-d);display:block;line-height:1.1}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px;margin-top:12px}
+.day{border-radius:10px;padding:6px 4px;text-align:center;font-size:12px;font-weight:700;border:1px solid var(--border)}.day small{display:block;font-weight:600;opacity:.85}
+.d-p{background:#E6F7EF;color:#067647;border-color:#ABEFC6}.d-a{background:#FEE4E2;color:#B42318;border-color:#FECDCA}.d-e{background:#FEF0C7;color:#93370D;border-color:#FEDF89}.d-f{background:#fff;color:#98A2B3;border-style:dashed}.d-n{background:#F2F4F7;color:#667085}
+.adminbar{background:var(--orange);color:#fff;text-align:center;padding:8px;font-weight:700;font-size:13px}.adminbar a{color:#fff;text-decoration:underline;margin-inline-start:8px}
+.dchips{display:flex;flex-wrap:wrap;gap:4px;min-width:260px}.dchip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:8px;padding:3px 8px;font-size:12px;cursor:pointer;background:#fff}.dchip.on{background:var(--orange-l);border-color:var(--orange);color:var(--orange-d);font-weight:700}.dchip input{accent-color:var(--orange);margin:0}
+.side-foot .lo{color:#fff;display:flex;gap:6px;margin-top:4px;cursor:pointer;opacity:.85;background:none;border:0;padding:4px 0;font-weight:600}
+@media (max-width:860px){
+  .sidebar{transform:translateX(100%)}.sidebar.open{transform:none}
+  .overlay.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:45}
+  .main{margin-right:0;overflow-x:hidden}.menu-btn{display:inline-grid}
+  .topbar{padding:10px 12px}.topbar h1{font-size:16px}.topbar .br{display:none}
+  .content{padding:14px 12px 60px}
+  .filters select,.filters input{flex:1 1 140px;max-width:none;min-width:0}
+  .gsearch{width:auto;flex:1}
+}
+@media (max-width:600px){.ap{flex-wrap:wrap}.ap .seg{width:100%}.ap .seg button{flex:1}.gl{grid-template-columns:minmax(0,1fr) 46px}.gl .bar{grid-column:1/-1;order:3}
+  .grid,.grid.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{padding:12px}.kpi .v{font-size:20px}.kpi .ico{width:36px;height:36px}}
+@media (prefers-reduced-motion:reduce){.modal,.toast{animation:none}.sidebar{transition:none}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" id="sb"><div class="brand"><div class="logo">AT<span>T</span>ACK</div><div class="sub">ACADEMY MANAGEMENT SYSTEM</div></div>
+<nav class="nav" id="nav"></nav>
+<div class="side-foot"><div class="u" id="uname">د. إسماعيل مهران</div><div class="r" id="urole">المدير العام — فرع نادي مدينتي</div><button class="lo" data-act="logout" id="lo">تسجيل الخروج</button><button class="lo" data-act="myPw">تغيير الباسورد بتاعي</button></div></aside>
+<div class="overlay" id="ov"></div>
+<main class="main"><div class="topbar"><button class="icon-btn menu-btn" id="mb" aria-label="القائمة"></button><h1 id="ttl"></h1><span class="br">فرع نادي مدينتي</span><span class="badge b-green" id="sync">محفوظ</span>
+<div class="gsearch"><span class="ic" id="gsi"></span><input id="gs" placeholder="ابحث باسم اللاعب أو الكود أو رقم العضوية..." aria-label="بحث"><div class="dd hidden" id="gsd"></div></div></div>
+<div class="content" id="view"></div></main></div>
+<div id="solo" class="hidden"></div>
+<div class="mbg hidden" id="modal"><div class="modal"><div class="mh"><span id="mtitle"></span><button class="icon-btn x" data-act="close" aria-label="إغلاق" id="mx"></button></div><div class="mb" id="box"></div><div class="mf" id="mfoot"></div></div></div>
+<div id="toasts"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const PRICES=[["مدرسة",850],["مدرسة ابن ثاني",765],["مدرسة نص شهر",510],["فرق",950],["فرق ابن ثاني",855],["فرق متفوقين اول",880],["فرق متفوقين ثاني",900],["فرق متفوقين ثالث",920],["فرق نصف شهر",570],["فرق متقدم",1350],["فرق متقدم ابن ثاني",1215],["فرق متقدم متفوقين اول",1255],["فرق متقدم متفوقين ثاني",1285],["فرق متقدم متفوقين ثالث",1310],["فرق متقدم نصف شهر",810],["بومزا",750],["بومزا ابن ثاني",675],["بومزا متفوقين اول",700],["بومزا متفوقين ثاني",715],["بومزا نصف شهر",450],["بومزا متفوقين ثالث",730],["فتنس",750],["فتنس ابن ثاني",670],["فتنس نصف شهر",455]];
+let GROUPS=[];
+const PKG=[["برايفت ١ لاعب ٤ تدريبات",1900,4],["برايفت ١ لاعب ٨ تدريبات",3990,8],["برايفت ٢ لاعب ٤ تدريبات",1300,4],["برايفت ٢ لاعب ٨ تدريبات",2250,8],["برايفت ٤ لاعب ٤ تدريبات",1000,4],["برايفت ٤ لاعب ٨ تدريبات",1800,8],["تكثيف شهري (تدريب إضافي)",750,8],["تكثيف نصف شهر (تدريب إضافي)",400,4]];
+const PCOACHES_X=["احمد عبدالعزيز","هاجر"];
+const SPLIT={coach:.5,partners:[["عادل",.4],["إسماعيل",.6]]};
+const MONTHN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const DAYN=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const TODAY=new Date().toLocaleDateString("en-CA",{timeZone:"Africa/Cairo"});
+const SUPA_URL="https://szactcuocxfqhyjiybht.supabase.co",SUPA_KEY="sb_publishable_a5GlgxGu8_uiGrwhcM8Nvw_xGzLHYDm";
+const METHODS=["كاش","InstaPay","فودافون كاش","تحويل بنكي"];
+const REASONS=["—","ظروف دراسة","سفر","ظروف مادية","إصابة","مواعيد غير مناسبة","انتقل لنادي آخر","أخرى"];
+const CONTACT=["لم يتم التواصل","تم التواصل","وعد بالعودة","رجع للتمرين","رفض العودة"];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>Math.round(n).toLocaleString("en-US");
+const egp=n=>fmt(n)+" ج";
+const mLabel=m=>{const[y,mm]=m.split("-");return MONTHN[+mm-1]+" "+y};
+const prevM=m=>{let[y,mm]=m.split("-").map(Number);mm--;if(mm<1){mm=12;y--}return y+"-"+String(mm).padStart(2,"0")};
+const nextM=m=>{let[y,mm]=m.split("-").map(Number);mm++;if(mm>12){mm=1;y++}return y+"-"+String(mm).padStart(2,"0")};
+const norm=s=>String(s||"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g,"").trim();
+function sessionsD(m,days){days=days&&days.length?days:[1,3,6];const[y,mm]=m.split("-").map(Number);const out=[];const d=new Date(Date.UTC(y,mm-1,1));while(d.getUTCMonth()==mm-1){if(days.includes(d.getUTCDay()))out.push(d.toISOString().slice(0,10));d.setUTCDate(d.getUTCDate()+1)}return out}
+const sessions=(m,g)=>sessionsD(m,(G(g)||[])[4]);
+function words(n){n=Math.round(n);const o=["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة","عشرة","أحد عشر","اثنا عشر","ثلاثة عشر","أربعة عشر","خمسة عشر","ستة عشر","سبعة عشر","ثمانية عشر","تسعة عشر"],t=["","","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"],h=["","مائة","مائتان","ثلاثمائة","أربعمائة","خمسمائة","ستمائة","سبعمائة","ثمانمائة","تسعمائة"];
+const b100=x=>x<20?o[x]:(x%10?o[x%10]+" و"+t[Math.floor(x/10)]:t[x/10]);
+const b1000=x=>[h[Math.floor(x/100)],x%100?b100(x%100):""].filter(Boolean).join(" و");
+if(n==0)return"صفر";const th=Math.floor(n/1000),r=n%1000;let p=[];
+if(th==1)p.push("ألف");else if(th==2)p.push("ألفان");else if(th>=3&&th<=10)p.push(b100(th)+" آلاف");else if(th>10)p.push(b1000(th)+" ألف");
+if(r)p.push(b1000(r));return p.join(" و")}
+const rnd=s=>{let x=Math.sin(s)*10000;return x-Math.floor(x)};
+
+const emptyS=()=>({clubRc:[],clubMonths:{},players:[],dues:{},att:{},receipts:[],seq:{},priv:[],follow:{},log:[],links:{},months:[],cur:TODAY.slice(0,7),lastSync:""});
+let S=emptyS();
+const TOKEN_KEY="attack-token";let TOKEN=null;try{TOKEN=localStorage.getItem(TOKEN_KEY)}catch(e){}
+const cleanMsg=e=>String(e&&e.message||e).replace(/^(AUTH|LOGIN|FORBIDDEN|BAD|LINK):\s*/,"");
+async function rpc(fn,args){let r;try{r=await fetch(SUPA_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":SUPA_KEY,"Content-Type":"application/json"},body:JSON.stringify(args||{})})}catch(e){const er=new Error("مفيش اتصال بالإنترنت، جرّب تاني");er.code="NET";throw er}
+const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+if(!r.ok){const m=(j&&(j.message||j.hint||j.details))||t||("HTTP "+r.status);const er=new Error(m);er.code=(String(m).match(/^(AUTH|LOGIN|FORBIDDEN|BAD|LINK)/)||[])[1]||"";throw er}return j}
+function toKV(){const m=new Map();const put=(c,k,d)=>m.set(c+"\u0001"+k,JSON.stringify(d));
+S.players.forEach(p=>put("players",p.id,p));
+GROUPS.forEach(g=>put("groups",g[0],{name:g[1],coach:g[2],def:g[3],days:g[4],sort:g[5]}));
+for(const mo in S.dues)for(const pid in S.dues[mo])put("dues",mo+"|"+pid,S.dues[mo][pid]);
+for(const k in S.att){const i=k.indexOf("|");const g=k.slice(0,i),d=k.slice(i+1);for(const pid in S.att[k])put("att",g+"|"+d+"|"+pid,{v:S.att[k][pid]})}
+for(const pid in S.follow)put("follow",pid,S.follow[pid]);
+S.receipts.forEach(r=>put("docs",r.no,r));S.priv.forEach(r=>put("priv",r.id,r));
+for(const k in S.links)put("links",k,S.links[k]);S.log.forEach(l=>put("log",l.id,l));
+for(const k in S.seq)put("seq",k,{n:S.seq[k]});S.clubRc.forEach(r=>put("clubrc",r,{}));
+for(const k in S.clubMonths)put("clubmonths",k,{});S.months.forEach(x=>put("months",x,{}));
+if(S.lastSync)put("meta","lastSync",{v:S.lastSync});return m}
+function fromRows(rows){const s=emptyS();const gs=[];for(const r of rows){const d=r.d,k=r.k;switch(r.c){
+case"players":s.players.push(Object.assign({},d,{id:k}));break;
+case"groups":gs.push([k,d.name||k,d.coach||"",d.def??0,Array.isArray(d.days)&&d.days.length?d.days:[1,3,6],d.sort??999]);break;
+case"dues":{const i=k.indexOf("|");(s.dues[k.slice(0,i)]=s.dues[k.slice(0,i)]||{})[k.slice(i+1)]=d;break}
+case"att":{const i=k.lastIndexOf("|");(s.att[k.slice(0,i)]=s.att[k.slice(0,i)]||{})[k.slice(i+1)]=d.v;break}
+case"follow":s.follow[k]=d;break;case"docs":s.receipts.push(d);break;case"priv":s.priv.push(d);break;
+case"links":s.links[k]=d;break;case"log":s.log.push(d);break;case"seq":s.seq[k]=d.n;break;
+case"clubrc":s.clubRc.push(k);break;case"clubmonths":s.clubMonths[k]=1;break;case"months":s.months.push(k);break;
+case"meta":if(k=="lastSync")s.lastSync=d.v;break}}
+gs.sort((a,b)=>a[5]-b[5]||a[0].localeCompare(b[0]));GROUPS=gs;
+s.players.sort((a,b)=>(a.ord??1e9)-(b.ord??1e9)||a.id.localeCompare(b.id));s.receipts.sort((a,b)=>a.no.localeCompare(b.no));
+s.priv.sort((a,b)=>(+String(a.id).replace(/\D/g,""))-(+String(b.id).replace(/\D/g,"")));s.log.sort((a,b)=>(b.ts||0)-(a.ts||0));s.months.sort();
+const cm=TODAY.slice(0,7);s.cur=s.months.includes(cm)?cm:(s.months.filter(x=>x<=cm).pop()||s.months[s.months.length-1]||cm);return s}
+let LAST=new Map(),saveT=null,saving=false;
+function setSync(st){const el=document.getElementById("sync");if(!el)return;const M={ok:["محفوظ","b-green"],pending:["فيه تعديلات…","b-amber"],saving:["جاري الحفظ…","b-amber"],err:["مش محفوظ","b-red"]}[st];el.className="badge "+M[1];el.textContent=M[0];el.dataset.st=st}
+function save(){if(!UI.user)return;clearTimeout(saveT);setSync("pending");saveT=setTimeout(flush,350)}
+async function flush(){if(saving){saveT=setTimeout(flush,500);return}const cur=toKV();let rows=[];
+for(const [key,v] of cur)if(LAST.get(key)!==v){const i=key.indexOf("\u0001");rows.push({c:key.slice(0,i),k:key.slice(i+1),d:JSON.parse(v)})}
+if(isAdmin()){for(const key of LAST.keys())if(!cur.has(key)){const i=key.indexOf("\u0001");rows.push({c:key.slice(0,i),k:key.slice(i+1),d:null})}}
+else rows=rows.filter(r=>["att","follow","log"].includes(r.c));
+if(!rows.length){setSync("ok");return}saving=true;setSync("saving");
+try{for(let i=0;i<rows.length;i+=1000)await rpc("put_rows",{p_token:TOKEN,p_rows:rows.slice(i,i+1000)});
+rows.forEach(r=>{const key=r.c+"\u0001"+r.k;if(r.d===null)LAST.delete(key);else LAST.set(key,JSON.stringify(r.d))});setSync("ok")}
+catch(e){setSync("err");toast("ما اتحفظش: "+cleanMsg(e),"err");if(e.code=="AUTH")logoutLocal()}finally{saving=false}}
+window.addEventListener("beforeunload",e=>{const st=(document.getElementById("sync")||{}).dataset;if(st&&st.st&&st.st!="ok"){e.preventDefault();e.returnValue=""}});
+async function loadAll(){UI.loading=true;UI.loadErr=false;render();try{const r=await rpc("load_data",{p_token:TOKEN});UI.user=r.user;S=fromRows(r.rows||[]);LAST=toKV();UI.g=null}
+catch(e){UI.loadErr=true;if(e.code=="AUTH"){TOKEN=null;try{localStorage.removeItem(TOKEN_KEY)}catch(_){}UI.user=null}else toast(cleanMsg(e),"err")}finally{UI.loading=false}render();setSync("ok")}
+function logoutLocal(){const t=TOKEN;TOKEN=null;UI.user=null;UI.users=null;S=emptyS();LAST=new Map();try{localStorage.removeItem(TOKEN_KEY)}catch(_){}if(t)rpc("logout",{p_token:t}).catch(()=>{});if(location.hash&&!location.hash.startsWith("#p-")){try{history.replaceState(null,"",location.pathname+location.search)}catch(_){location.hash=""}}render()}
+
+const P=id=>S.players.find(p=>p.id==id);const G=id=>GROUPS.find(g=>g[0]==id);
+const gName=id=>{const g=G(id);return g?g[1]+(g[2]?" — "+g[2]:""):""};
+const coachOf=()=>UI.user&&UI.user.role=="coach"?UI.user.coach:null;
+function log(text,tab){const ts=Date.now();S.log.unshift({id:ts.toString(36)+Math.random().toString(36).slice(2,6),ts,t:new Date(ts).toLocaleString("en-GB",{timeZone:"Africa/Cairo",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}),text,tab,by:UI.user?UI.user.name:""});if(S.log.length>400)S.log.length=400;save()}
+const ICONS={dashboard:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+attendance:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 14l2 2 4-4"/>',
+payments:'<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/>',
+private:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+receipts:'<path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+import:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+follow:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M17 8l5 5M22 8l-5 5"/>',
+sync:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+players:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',menu:'<path d="M3 12h18M3 6h18M3 18h18"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',
+money:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.8 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/>',
+check:'<path d="M20 6L9 17l-5-5"/>',alert:'<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+activity:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',plus:'<path d="M12 5v14M5 12h14"/>',whatsapp:'<path d="M3 21l1.7-5A9 9 0 1 1 8 19.3z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1 0-2.5-1.5-2.5-2.5l1-1-1-2z"/>'};
+const ic=(n,sz=18)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||""}</svg>`;
+function toast(m,type){const t=document.createElement("div");t.className="toast "+(type||"ok");t.textContent=m;document.getElementById("toasts").appendChild(t);setTimeout(()=>t.remove(),3800)}
+const dueTot=d=>d.amount+d.prev+d.extra;const rem=d=>Math.max(0,dueTot(d)-d.paid);
+const dStat=d=>d.paid>=dueTot(d)?["مسدد","b-green"]:d.paid>0?["جزئي","b-amber"]:["لم يسدد","b-red"];
+function attStats(pid,m){let p=0,a=0;const pl=P(pid);if(!pl)return{p,a};pGroups(pl).forEach(g=>sessions(m,g).forEach(d=>{const v=(S.att[g+"|"+d]||{})[pid];if(v=="p")p++;else if(v=="a")a++}));return{p,a}}
+
+const TABS=[["home","لوحة التحكم","Dashboard","dashboard"],["attendance","الحضور والغياب","Attendance","attendance"],["payments","الاشتراكات","Payments","payments"],["private","البرايفت والتكثيف","Private","private"],["receipts","الإشعارات والإيصالات","Receipts","receipts"],["import","رفع Excel","Import","import"],["follow","متابعة المنقطعين","Follow-up","follow"],["sync","الربط مع الشيت","Google Sheet","sync"],["parents","روابط أولياء الأمور","Parents","link"],["users","المستخدمين","Users","shield"]];
+function nav(){const c=coachOf();const tabs=c?TABS.filter(t=>t[0]=="attendance"||t[0]=="follow"):TABS;const cur=route();
+document.getElementById("nav").innerHTML=tabs.map(([k,l,en,i])=>`<a href="#${k}" class="${k==cur?"active":""}">${ic(i)}<span>${l}</span><small>${en}</small></a>`).join("");
+const t=TABS.find(x=>x[0]==cur);$("#ttl").textContent=t?t[1]:"";$("#uname").textContent=UI.user.name;$("#urole").textContent=(UI.user.t||(c?"مدرب":"صلاحية كاملة"))+(c?"":" • صلاحية كاملة")+" — فرع نادي مدينتي"}
+function route(){const h=location.hash.slice(1);if(h.startsWith("p-"))return"parent";if(!UI.user||UI.loading)return"login";const c=coachOf();if(c&&h!="follow")return"attendance";return TABS.some(t=>t[0]==h)?h:"home"}
+const UI={g:null,date:null,grid:false,pf:"all",pg:"all",q:"",rq:"",imp:null,fg:"all",fc:"all"};
+const isAdmin=()=>!!(UI.user&&UI.user.role=="admin");
+const famKey=p=>p.mem||p.id;
+const rndTok=()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a,b=>"abcdefghjkmnpqrstuvwxyz23456789"[b%31]).join("")};
+const famLink=k=>location.origin+location.pathname+"#p-"+S.links[k].t;
+const phoneOf=pid=>{const p=P(pid);return p&&p.phone?p.phone:""};
+const famPhone=k=>{const x=S.players.find(p=>famKey(p)==k&&p.phone);return x?x.phone:""};
+const inMyGroups=p=>{const c=coachOf();if(!c)return true;const mine=GROUPS.filter(g=>g[2]==c).map(g=>g[0]);return mine.includes(p.g)||(p.gs||[]).some(x=>mine.includes(x))};
+const pGroups=p=>[...new Set([p.g,...(p.gs||[])].filter(Boolean))];
+const inGroup=(p,g)=>p.g==g||(p.gs||[]).includes(g);
+function families(){const m={};S.players.forEach(p=>{const k=famKey(p);(m[k]=m[k]||[]).push(p)});return Object.entries(m).map(([k,kids])=>({k,kids,active:kids.some(x=>x.active)}))}
+const LOGO_BIG='<div class="logo">AT<span>T</span>ACK</div><div class="sub">ACADEMY MANAGEMENT SYSTEM<br>Attack Taekwondo Academy</div>';
+function vLogin(){if(UI.loading||(TOKEN&&!UI.user&&!UI.loadErr))return`<div class="login"><div class="box" style="text-align:center">${LOGO_BIG}<p class="note">جاري التحميل…</p></div></div>`;
+return`<div class="login"><form class="box" id="lf">${LOGO_BIG}
+<div class="f"><label for="lu">اسم المستخدم</label><input id="lu" dir="ltr" autocomplete="username" required autocapitalize="off"></div>
+<div class="f"><label for="lp">الباسورد</label><input id="lp" type="password" dir="ltr" autocomplete="current-password" required></div>
+<button class="btn o" style="width:100%;padding:11px" id="lbtn">تسجيل الدخول</button>
+<p class="note" style="text-align:center;margin:14px 0 0">ولي الأمر مش بيدخل من هنا: بيوصله لينك خاص بيفتح حضور ولاده على طول.</p></form></div>`}
+async function loadParent(t){UI.pvT=t;UI.pv=null;UI.pvErr=null;try{UI.pv=await rpc("parent_view",{p_t:t})}catch(e){UI.pvErr=cleanMsg(e)}render()}
+function vParent(){const t=location.hash.slice(3);if(UI.pvT!==t){loadParent(t);return`<div class="pp"><div class="hero"><div class="logo">AT<span>T</span>ACK</div><h1>جاري التحميل…</h1></div></div>`}
+const bar=isAdmin()?`<div class="adminbar">انت شايف الصفحة زي ما ولي الأمر هيشوفها <a href="#parents">رجوع للتطبيق</a></div>`:"";
+if(!UI.pv)return`${bar}<div class="pp"><div class="hero"><div class="logo">AT<span>T</span>ACK</div><h1>${UI.pvErr?"اللينك ده مش شغال":"جاري التحميل…"}</h1><p>${UI.pvErr?"ممكن يكون اتلغى أو اتغير. اطلب لينك جديد من إدارة الأكاديمية.":""}</p></div></div>`;
+const V=UI.pv,att={};(V.att||[]).forEach(a=>att[a.k]=a.v);const ms=[...new Set([TODAY.slice(0,7),...(V.att||[]).map(a=>a.k.split("|")[1].slice(0,7))])].sort();
+const m=UI.pm&&ms.includes(UI.pm)?UI.pm:TODAY.slice(0,7);
+const cards=V.kids.map(p=>{let pr=0,ab=0,ex=0,last="";const gl=[...new Set([p.g,...(p.gs||[])].filter(Boolean))];
+const blocks=gl.map(g=>{const G_=V.groups[g]||{name:"",coach:"",days:[1,3,6]};const ses=sessionsD(m,G_.days);
+const days=ses.map(d=>{const v=att[g+"|"+d+"|"+p.id];const dt=new Date(d+"T12:00:00Z");const lbl=`${DAYN[dt.getUTCDay()]}<small>${+d.slice(8)}/${+d.slice(5,7)}</small>`;
+if(d>TODAY)return`<div class="day d-f">${lbl}</div>`;if(v=="p"){pr++;if(d>last)last=d;return`<div class="day d-p">${lbl}حاضر</div>`}if(v=="a"){ab++;return`<div class="day d-a">${lbl}غايب</div>`}if(v=="e"){ex++;return`<div class="day d-e">${lbl}معتذر</div>`}return`<div class="day d-n">${lbl}—</div>`}).join("");
+return`<div class="note" style="margin-top:12px;font-weight:700">${esc(G_.name)}${G_.coach?" • كابتن "+esc(G_.coach):""}</div><div class="days">${days}</div>`}).join("");
+const pct=pr+ab?Math.round(pr/(pr+ab)*100):0;
+return`<div class="card kid"><div class="top"><div class="av">${esc(String(p.name).trim()[0]||"")}</div><div><div style="font-weight:800;font-size:17px;color:var(--navy-d)">${esc(p.name)}</div></div><div class="pct"><b>${pct}%</b><span class="note">نسبة الحضور</span></div></div>
+<div class="row" style="margin:12px 0 0"><span class="badge b-green">حاضر ${pr}</span><span class="badge b-red">غايب ${ab}</span><span class="badge b-amber">معتذر ${ex}</span><span class="note">${last?"آخر حضور: "+(+last.slice(8))+"/"+(+last.slice(5,7)):"مفيش حضور مسجل الشهر ده"}</span></div>${blocks}</div>`}).join("");
+return`${bar}<div class="pp"><div class="hero"><div class="logo">AT<span>T</span>ACK</div><h1>متابعة الحضور والغياب</h1><p>أكاديمية ATTACK للتايكوندو • نادي مدينتي الرياضي</p></div><div class="wrap">
+<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="color:var(--navy-d)">${V.kids.length>1?"ولادك في الأكاديمية ("+V.kids.length+")":"متابعة "+esc(String((V.kids[0]||{}).name||"").split(" ")[0])}</b><select data-ch="pm" style="margin-inline-start:auto;padding:7px 10px;border:1px solid var(--border);border-radius:9px" aria-label="الشهر">${ms.map(x=>`<option value="${x}" ${x==m?"selected":""}>${mLabel(x)}</option>`).join("")}</select></div>
+${cards||'<div class="card note">مفيش لاعيبة على اللينك ده.</div>'}<p class="note" style="text-align:center">الصفحة دي للمتابعة بس. للاستفسار تواصل مع إدارة الأكاديمية.</p></div></div>`}
+function vParents(){const q=norm(UI.lq||"");let F=families().filter(f=>f.active);if(UI.lg&&UI.lg!="all")F=F.filter(f=>f.kids.some(x=>inGroup(x,UI.lg)));if(q)F=F.filter(f=>f.kids.some(x=>norm(x.name).includes(q))||f.k.includes(UI.lq));
+const on=families().filter(f=>f.active&&S.links[f.k]&&S.links[f.k].on).length,all=families().filter(f=>f.active).length;
+return`<h1>روابط أولياء الأمور</h1><p class="sub">كل عيلة ليها لينك واحد بيفتح حضور وغياب ولادها بس • ${on} من ${all} عيلة ليهم لينك شغال</p>
+<div class="filters"><span class="lbl">${ic("search",15)} تصفية</span><select data-ch="lg" aria-label="المجموعة"><option value="all">كل المجموعات</option>${GROUPS.map(g=>`<option value="${g[0]}" ${g[0]==UI.lg?"selected":""}>${esc(g[1]+(g[2]?" — "+g[2]:""))}</option>`).join("")}</select><input type="search" class="grow" data-ch="lq" value="${esc(UI.lq||"")}" placeholder="بحث باسم اللاعب أو رقم العضوية" aria-label="بحث"></div>
+<div class="tbl-wrap"><table class="t"><thead><tr><th>الأولاد</th><th>رقم العضوية</th><th>اللينك</th><th></th></tr></thead><tbody>${F.slice(0,300).map(f=>{const L=S.links[f.k];const live=L&&L.on;return`<tr><td>${f.kids.map(x=>`<div><b>${esc(x.name)}</b> <span class="note">${esc((G(x.g)||[])[2]||"")}</span>${x.active?"":' <span class="badge b-gray">منقطع</span>'}</div>`).join("")}</td><td>${esc(f.k.startsWith("MD-")?"—":f.k)}</td>
+<td>${live?`<span class="badge b-green">شغال</span><div class="note">من ${esc(L.at)}</div>`:L?'<span class="badge b-red">ملغي</span>':'<span class="badge b-gray">مفيش لينك</span>'}</td>
+<td style="white-space:nowrap">${live?`<a class="btn wa s" target="_blank" rel="noopener" href="${wa(`السلام عليكم، ولي أمر ${f.kids.map(x=>x.name.split(" ")[0]).join(" و")}\nده لينك متابعة حضور وغياب ${f.kids.length>1?"ولادك":"ابنك/بنتك"} في أكاديمية ATTACK للتايكوندو:\n${famLink(f.k)}\nاللينك خاص بحضرتك، برجاء عدم مشاركته.`,famPhone(f.k))}">${ic("whatsapp",15)} واتساب</a> <a class="btn l s" href="#p-${L.t}">معاينة</a> <button class="btn l s" data-act="copy" data-t="${esc(famLink(f.k))}">نسخ</button> <button class="btn l s" data-act="renewLink" data-k="${esc(f.k)}">تغيير اللينك</button> <button class="btn l s" data-act="stopLink" data-k="${esc(f.k)}">إلغاء</button>`:`<button class="btn o s" data-act="makeLink" data-k="${esc(f.k)}">عمل لينك</button>`}</td></tr>`}).join("")||`<tr><td colspan="4" class="note">مفيش نتائج.</td></tr>`}</tbody></table></div>
+<div class="row"><button class="btn" data-act="makeAll">عمل لينكات لكل العائلات</button></div>`}
+async function loadUsers(){try{UI.users=await rpc("users_list",{p_token:TOKEN})}catch(e){UI.users=[];toast(cleanMsg(e),"err")}if(route()=="users")render()}
+const coachNames=()=>[...new Set([...(UI.users||[]).filter(u=>u.role=="coach").map(u=>u.coach),...GROUPS.map(g=>g[2])].filter(Boolean))];
+function vUsers(){if(!UI.users){loadUsers();return'<h1>المستخدمين والصلاحيات</h1><p class="sub">جاري التحميل…</p>'}
+const CN=coachNames();
+return`<h1>المستخدمين والصلاحيات</h1><p class="sub">الإداري والمدرب العام: كل الصلاحيات • المدرب: مجموعاته بس (الحضور ومتابعة المنقطعين)</p>
+<div class="row"><span class="grow"></span><button class="btn o" data-act="addUser">${ic("plus")} مستخدم جديد</button></div>
+<div class="tbl-wrap"><table class="t"><thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>الصلاحية</th><th>المجموعات</th><th>الحالة</th><th></th></tr></thead><tbody>${UI.users.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td dir="ltr" style="text-align:right">${esc(u.u)}</td><td>${u.role=="admin"?`<span class="badge b-orange">صلاحية كاملة</span>${u.title?`<div class="note">${esc(u.title)}</div>`:""}`:'<span class="badge b-navy">مدرب</span>'}</td>
+<td>${u.role=="admin"?'<span class="note">كل المجموعات</span>':GROUPS.filter(g=>g[2]==u.coach).map(g=>`<div>${esc(g[1])}</div>`).join("")||'<span class="note">مفيش مجموعات</span>'}</td><td>${u.active?'<span class="badge b-green">فعال</span>':'<span class="badge b-gray">موقوف</span>'}</td>
+<td style="white-space:nowrap"><button class="btn l s" data-act="pw" data-u="${esc(u.u)}">تغيير الباسورد</button> ${u.u==UI.user.u?"":`<button class="btn l s" data-act="toggleUser" data-u="${esc(u.u)}">${u.active?"إيقاف":"تفعيل"}</button>`}</td></tr>`).join("")}</tbody></table></div>
+<div class="card"><h2>المجموعات ومدربينها</h2><p class="note">من هنا بتحدد كل مجموعة تبع أنهي كابتن وأيام تمرينها. الكابتن بيشوف المجموعات اللي باسمه بس.</p>
+<div class="tbl-wrap"><table class="t"><thead><tr><th>المجموعة</th><th>الكابتن</th><th>أيام التمرين</th><th class="n">اللاعيبة</th></tr></thead><tbody>${GROUPS.map(g=>`<tr><td><b>${esc(g[1])}</b></td><td><select data-gc="${g[0]}" aria-label="الكابتن"><option value="">— بدون —</option>${CN.map(c=>`<option ${c==g[2]?"selected":""}>${esc(c)}</option>`).join("")}</select></td>
+<td><div class="dchips">${[6,0,1,2,3,4,5].map(d=>`<label class="dchip ${g[4].includes(d)?"on":""}"><input type="checkbox" data-gd="${g[0]}" data-d="${d}" ${g[4].includes(d)?"checked":""}>${DAYN[d].replace(/^ال/,"")}</label>`).join("")}</div></td><td class="n">${S.players.filter(p=>p.active&&inGroup(p,g[0])).length}</td></tr>`).join("")||'<tr><td colspan="4" class="note">مفيش مجموعات لسه. استورد شيت الفرع من صفحة رفع Excel.</td></tr>'}</tbody></table></div></div>
+<div class="issue">${ic("lock")}<div>الباسوردات متشفرة على السيرفر ومحدش يقدر يشوفها، حتى الإدارة. الإدارة تقدر تغيّرها بس. والحساب اللي يتوقف أو يتغير باسورده بيخرج فوراً من على كل الأجهزة.</div></div>`}
+function userModal(){const CN=coachNames();box(`<h3>مستخدم جديد</h3><div class="f"><label for="nn">الاسم</label><input id="nn" placeholder="مثال: كابتن هاجر"></div>
+<div class="row"><div class="f grow"><label for="nu">اسم المستخدم (إنجليزي)</label><input id="nu" dir="ltr" autocapitalize="off"></div><div class="f grow"><label for="np">الباسورد</label><input id="np" dir="ltr" value="${rndTok().slice(0,8)}"></div></div>
+<div class="f"><label for="nr">الصلاحية</label><select id="nr"><option value="coach">مدرب (مجموعاته بس)</option><option value="admin">إداري / مدرب عام (صلاحية كاملة)</option></select></div>
+<div class="f" id="ncw"><label for="nc">اسم الكابتن زي ما هو في المجموعات</label><input id="nc" list="cnl"><datalist id="cnl">${CN.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div>
+<div class="row"><button class="btn o grow" data-act="saveUser">حفظ</button><button class="btn l" data-act="close">إلغاء</button></div>`);
+$("#box").onchange=e=>{if(e.target.id=="nr")$("#ncw").classList.toggle("hidden",e.target.value=="admin")}}
+function myPwModal(){box(`<h3>تغيير الباسورد بتاعي</h3><div class="f"><label for="op">الباسورد الحالي</label><input id="op" type="password" dir="ltr" autocomplete="current-password"></div><div class="f"><label for="np1">الباسورد الجديد (6 حروف على الأقل)</label><input id="np1" type="password" dir="ltr" autocomplete="new-password"></div><div class="f"><label for="np2">اكتبه تاني</label><input id="np2" type="password" dir="ltr" autocomplete="new-password"></div><div class="row"><button class="btn o grow" data-act="saveMyPw">حفظ</button><button class="btn l" data-act="close">إلغاء</button></div>`)}
+
+
+function vHome(){const m=S.cur,D=S.dues[m]||{};const ds=Object.values(D);
+const paid=ds.filter(d=>d.paid>=dueTot(d)).length,part=ds.filter(d=>d.paid>0&&d.paid<dueTot(d)).length,un=ds.length-paid-part;
+const coll=ds.reduce((s,d)=>s+d.paid,0),out=ds.reduce((s,d)=>s+rem(d),0),drop=S.players.filter(p=>!p.active).length;
+let tp=0,ta=0;S.players.filter(p=>p.active).forEach(p=>{const s=attStats(p.id,m);tp+=s.p;ta+=s.a});
+const alerts=S.players.filter(p=>{if(!p.active)return false;const am=TODAY.slice(0,7);const ses=[...sessions(prevM(am),p.g),...sessions(am,p.g)].filter(d=>d<=TODAY).slice(-3);return ses.length==3&&ses.every(d=>(S.att[p.g+"|"+d]||{})[p.id]=="a")});
+const rows=GROUPS.map(g=>{const pl=S.players.filter(p=>inGroup(p,g[0]));const a=pl.filter(p=>p.active);const pd=a.filter(p=>D[p.id]&&D[p.id].paid>=dueTot(D[p.id])).length;const dr=pl.length-a.length;const T=pl.length||1;
+let p=0,x=0;a.forEach(q=>{const s=attStats(q.id,m);p+=s.p;x+=s.a});
+return`<div class="gl"><div><b>${esc(g[2]||"بدون كابتن")}</b><small>${esc(g[1])} • ${pl.length} لاعب</small></div><div class="bar" title="مسدد ${pd} • لم يسدد ${a.length-pd} • منقطع ${dr}"><i style="width:${pd/T*100}%;background:var(--green)"></i><i style="width:${(a.length-pd)/T*100}%;background:var(--red)"></i><i style="width:${dr/T*100}%;background:#98A2B3"></i></div><b class="n">${p+x?Math.round(p/(p+x)*100):0}%</b></div>`}).join("");
+return`<h1>${mLabel(m)}: اتحصّل ${egp(coll)} والمتبقي ${egp(out)}</h1><p class="sub">${paid} لاعب مسددين من ${ds.length} نشط، و${drop} منقطع محتاجين متابعة.</p>
+<div class="grid g3">${kp("orange","money",egp(coll),"المحصّل هذا الشهر")}${kp("green","check",paid,"مسدد")}${kp("red","alert",un+(part?" / "+part:""),part?"لم يسدد / جزئي":"لم يسدد")}${kp("navy","payments",egp(out),"المتبقي")}${kp("silver","follow",drop,"منقطع")}${kp("navy","activity",(tp+ta?Math.round(tp/(tp+ta)*100):0)+"%","نسبة الحضور")}</div>
+<div class="two"><div class="card"><h2>المجموعات: السداد والحضور</h2>${rows}<div class="legend"><span><i style="background:var(--green)"></i>مسدد</span><span><i style="background:var(--red)"></i>لم يسدد</span><span><i style="background:#98A2B3"></i>منقطع</span><span>الرقم = نسبة الحضور</span></div></div>
+<div class="card"><h2>تنبيه: غياب آخر ٣ حصص (${alerts.length})</h2>${alerts.length?alerts.slice(0,8).map(p=>`<div class="alert"><div><b>${esc(p.name)}</b><div class="note">${esc(gName(p.g))}</div></div><a class="btn wa s" target="_blank" rel="noopener" href="${wa(`أهلاً بحضرتك، ولي أمر ${p.name}. لاحظنا غيابه آخر ٣ تمرينات في أكاديمية ATTACK، نتمنى يكون بخير. يسعدنا نشوفه في التمرين الجاي 🥋`,p.phone)}">واتساب</a></div>`).join(""):'<p class="note">مفيش لاعبين غايبين آخر ٣ حصص.</p>'}
+<h2 style="margin-top:16px">آخر الإشعارات والإيصالات</h2>${S.receipts.length?S.receipts.slice(-5).reverse().map(r=>`<div class="alert"><div><b>${esc(r.lines.map(x=>x.name.split(" ")[0]).join("، "))}</b><div class="note">${r.no} • ${egp(r.total)}</div></div><span class="badge ${r.kind=="PV"?"b-green":"b-amber"}">${r.kind=="PV"?"إيصال برايفت":"إشعار خزينة"}</span><button class="btn l s" data-act="rc" data-id="${r.no}">عرض</button></div>`).join(""):'<p class="note">لسه مفيش إشعارات أو إيصالات. اعمل إشعار سداد من تابة الاشتراكات، أو إيصال من تابة البرايفت والتكثيف.</p>'}</div></div>
+`}
+
+const kp=(cls,i,v,l)=>`<div class="kpi ${cls}"><div class="ico">${ic(i,22)}</div><div><div class="v">${v}</div><div class="l">${l}</div></div></div>`;
+const wa=(t,ph)=>"https://wa.me/"+(ph?String(ph).replace(/\D/g,""):"")+"?text="+encodeURIComponent(t);
+
+function vAtt(){const c=coachOf();const gs=GROUPS.filter(g=>!c||g[2]==c);if(!gs.length)return`<h1>الحضور والغياب</h1><div class="card note">${c?"مفيش مجموعات متسجلة باسمك. كلم الإدارة تحددلك مجموعاتك.":"مفيش مجموعات لسه. استورد شيت الفرع من صفحة رفع Excel."}</div>`;if(!gs.some(g=>g[0]==UI.g))UI.g=gs[0][0];
+const AM=UI.am||TODAY.slice(0,7);const ses=sessions(AM,UI.g);
+if(!UI.date||!ses.includes(UI.date))UI.date=ses.filter(d=>d<=TODAY).pop()||ses[0];
+const key=UI.g+"|"+UI.date;const rec=S.att[key]||{};const pl=S.players.filter(p=>inGroup(p,UI.g));const act=pl.filter(p=>p.active),dr=pl.filter(p=>!p.active);
+const cnt=v=>act.filter(p=>rec[p.id]==v).length;const dt=new Date(UI.date+"T12:00:00Z");
+let body;
+if(UI.grid){body=`<div class="tbl-wrap"><table class="t mg"><thead><tr><th>الاسم</th>${ses.map(d=>`<th>${DAYN[new Date(d+"T12:00:00Z").getUTCDay()].slice(0,3)}<br>${+d.slice(8)}</th>`).join("")}<th>ح</th><th>غ</th></tr></thead><tbody>${act.map(p=>{let sp=0,sa=0;ses.forEach(d=>{const v=(S.att[UI.g+"|"+d]||{})[p.id];if(v=="p")sp++;else if(v=="a")sa++});const s={p:sp,a:sa};return`<tr><td>${esc(p.name)}</td>${ses.map(d=>{const v=(S.att[UI.g+"|"+d]||{})[p.id];return`<td>${v=="p"?'<span class="y">✓</span>':v=="a"?'<span class="x">✗</span>':v=="e"?"ع":"·"}</td>`}).join("")}<td class="y">${s.p}</td><td class="x">${s.a}</td></tr>`}).join("")}</tbody></table></div>`}
+else body=`<div class="att">${act.map(p=>{const v=rec[p.id];const d=coachOf()?null:(S.dues[S.cur]||{})[p.id];const st=d?dStat(d):null;return`<div class="ap"><div class="nm">${esc(p.name)}<small>${p.id}${st?` • <span class="badge ${st[1]}">${st[0]}</span>`:""}</small></div><div class="seg">${[["p","حاضر"],["a","غايب"],["e","معتذر"]].map(([k,l])=>`<button class="${v==k?"on "+k:""}" data-act="mark" data-id="${p.id}" data-v="${k}" aria-pressed="${v==k}">${l}</button>`).join("")}</div></div>`}).join("")}</div>
+${dr.length?`<details class="card" style="margin-top:14px"><summary>منقطعين في المجموعة (${dr.length})</summary>${dr.map(p=>`<div class="alert"><span>${esc(p.name)}</span>${isAdmin()?`<button class="btn l s" data-act="back" data-id="${p.id}">رجع للتمرين</button>`:""}</div>`).join("")}</details>`:""}`;
+return`<h1>${esc(gName(UI.g))}</h1><p class="sub">حصة ${DAYN[dt.getUTCDay()]} ${+UI.date.slice(8)} ${mLabel(AM)} • حاضر ${cnt("p")} • غايب ${cnt("a")} • معتذر ${cnt("e")} • لم يُسجل ${act.length-cnt("p")-cnt("a")-cnt("e")}</p>
+<div class="filters"><span class="lbl">${ic("search",15)} تصفية</span><select data-ch="g" aria-label="المجموعة">${gs.map(g=>`<option value="${g[0]}" ${g[0]==UI.g?"selected":""}>${esc(g[1]+(g[2]?" — "+g[2]:""))}</option>`).join("")}</select><select data-ch="am" aria-label="الشهر">${[prevM(TODAY.slice(0,7)),TODAY.slice(0,7)].map(x=>`<option value="${x}" ${x==AM?"selected":""}>${mLabel(x)}</option>`).join("")}</select>
+<select data-ch="date" aria-label="الحصة">${ses.map(d=>`<option value="${d}" ${d==UI.date?"selected":""}>${DAYN[new Date(d+"T12:00:00Z").getUTCDay()]} ${+d.slice(8)}/${+d.slice(5,7)}${d>TODAY?" (قادمة)":""}</option>`).join("")}</select>
+<span class="grow"></span>${UI.grid?"":`<button class="btn l s" data-act="allp">الكل حاضر</button>`}<button class="btn l s" data-act="grid">${UI.grid?"تسجيل الحصة":"عرض الشهر كامل"}</button></div>${body}`}
+
+const CLUBACT=i=>{const n=PRICES[i][0];const cat=/ابن ثاني/.test(n)?"خصم الأخوات":/نص/.test(n)?"نصف شهري":"شهري";const rk=/اول/.test(n)?"( مركز اول )":/ثاني/.test(n)&&/متفوقين/.test(n)?"( مركز ثانى )":/ثالث/.test(n)?"( مركز ثالث )":"";
+const act=/فتنس/.test(n)?"فتنس":/بومزا/.test(n)?"تايكوندو بومزا وعروض"+(rk?" متفوقين "+rk:""):/متقدم/.test(n)?"فرق تايكوندو متقدم"+(rk?" متفوقين "+rk:""):/فرق/.test(n)?(rk?"تايكوندو فرق متفوقين "+rk:"فرق تايكوندو"):"مدرسة تايكوندو";return[act,cat]};
+const fam=pid=>{const p=P(pid);return p.mem?S.players.filter(x=>x.mem==p.mem):[p]};
+const famNote=p=>{const f=fam(p.id).filter(x=>x.id!=p.id);return f.length?`<div class="note">${ic("follow",13)} ${f.length==1?"أخ/أخت":f.length+" إخوات"}: ${f.map(x=>esc(x.name.split(" ")[0])).join("، ")}</div>`:""};
+function vPay(){const m=S.cur,D=S.dues[m]||{};const nm=nextM(m);
+let list=S.players.filter(p=>D[p.id]).filter(p=>UI.pg=="all"||inGroup(p,UI.pg)).filter(p=>!UI.q||norm(p.name).includes(norm(UI.q))||p.id.toLowerCase().includes(UI.q.toLowerCase())||(p.mem&&p.mem==UI.q));
+if(UI.pf!="all")list=list.filter(p=>dStat(D[p.id])[0]==UI.pf);
+const T=list.reduce((a,p)=>{const d=D[p.id];a.t+=dueTot(d);a.p+=d.paid;a.r+=rem(d);return a},{t:0,p:0,r:0});
+return`<h1>اشتراكات ${mLabel(m)}</h1><p class="sub">المستحق ${egp(T.t)} • المحصّل ${egp(T.p)} • المتبقي ${egp(T.r)} • الاشتراكات بتتسدد في خزينة النادي</p>
+<div class="filters"><span class="lbl">${ic("search",15)} تصفية</span><select data-ch="cur" aria-label="الشهر">${S.months.map(x=>`<option value="${x}" ${x==m?"selected":""}>${mLabel(x)}</option>`).join("")}</select>
+<select data-ch="pf" aria-label="الحالة">${["all","مسدد","لم يسدد","جزئي"].map(x=>`<option value="${x}" ${x==UI.pf?"selected":""}>${x=="all"?"كل الحالات":x}</option>`).join("")}</select>
+<select data-ch="pg" aria-label="المجموعة"><option value="all">كل المجموعات</option>${GROUPS.map(g=>`<option value="${g[0]}" ${g[0]==UI.pg?"selected":""}>${esc(g[1]+" — "+g[2])}</option>`).join("")}</select>
+<input type="search" class="grow" data-ch="q" value="${esc(UI.q)}" placeholder="بحث بالاسم أو الكود أو رقم العضوية" aria-label="بحث">
+${S.months.includes(nm)?"":`<button class="btn o" data-act="gen">توليد مستحقات ${mLabel(nm)}</button>`}</div>
+<div class="tbl-wrap"><table class="t"><thead><tr><th>الكود</th><th>الاسم</th><th>رقم العضوية</th><th>البند</th><th class="n">الاشتراك</th><th class="n">السابق</th><th class="n">المدفوع</th><th class="n">المتبقي</th><th>الحالة</th><th></th></tr></thead><tbody>
+${list.map(p=>{const d=D[p.id],st=dStat(d);return`<tr><td>${p.id}</td><td><b>${esc(p.name)}</b>${famNote(p)}</td><td>${esc(p.mem||"—")}</td><td>${esc(PRICES[d.item][0])}</td><td class="n">${fmt(d.amount)}</td><td class="n">${d.prev?fmt(d.prev):""}</td><td class="n">${fmt(d.paid)}</td><td class="n">${rem(d)?fmt(rem(d)):""}</td><td><span class="badge ${st[1]}">${st[0]}</span>${d.notice?`<div class="note">إشعار ${d.notice}</div>`:""}</td>
+<td style="white-space:nowrap">${rem(d)?`<button class="btn o s" data-act="notice" data-id="${p.id}">${d.notice?"عرض الإشعار":"إشعار سداد"}</button> <button class="btn l s" data-act="pay" data-id="${p.id}">تم السداد</button>`:d.club&&d.club.length?`<span class="note">خزينة #${d.club.join("، #")}</span>`:'<span class="note">من الشيت</span>'}</td></tr>`}).join("")||`<tr><td colspan="10" class="note">مفيش نتائج.</td></tr>`}
+</tbody></table></div>`}
+
+function payModal(pid){const m=S.cur,d=S.dues[m][pid],p=P(pid);
+box(`<h3>تسجيل سداد في خزينة النادي: ${esc(p.name)}</h3><div class="issue">${ic("alert")}<div>استخدم ده لو ولي الأمر دفع في الخزينة وعايز تسجله قبل ما ترفع تقرير النادي. التطبيق مش بيطلّع إيصال هنا، لأن إثبات السداد هو إيصال الخزينة.</div></div>
+<div class="f"><label for="pi">البند</label><select id="pi">${PRICES.map((x,i)=>`<option value="${i}" ${i==d.item?"selected":""}>${esc(x[0])} — ${fmt(x[1])} ج</option>`).join("")}</select></div>
+<div class="sum" id="psum"></div>
+<div class="row"><div class="f grow"><label for="pa">المبلغ المدفوع</label><input type="number" id="pa" min="1"></div><div class="f grow"><label for="pr">رقم إيصال الخزينة</label><input type="text" id="pr" placeholder="مثال: 457405"></div></div>
+<div class="row"><button class="btn o grow" data-act="confirmPay" data-id="${pid}">تسجيل السداد</button><button class="btn l" data-act="close">إلغاء</button></div>`);
+const upd=()=>{const it=+$("#pi").value,amt=PRICES[it][1],r=Math.max(0,amt+d.prev+d.extra-d.paid);
+$("#psum").innerHTML=`<div><span>الاشتراك</span><b>${egp(amt)}</b></div>${d.prev?`<div><span>السابق (متأخرات)</span><b>${egp(d.prev)}</b></div>`:""}${d.paid?`<div><span>مدفوع قبل كده</span><b>− ${egp(d.paid)}</b></div>`:""}<div class="t"><span>المطلوب</span><span>${egp(r)}</span></div>`;$("#pa").value=r};
+$("#pi").addEventListener("input",upd);upd()}
+
+function newDoc(kind,m,lines,extra){const yymm=m.slice(2,4)+m.slice(5,7);const k=(kind=="PV"?"PV":"SUB")+yymm;S.seq[k]=(S.seq[k]||0)+1;
+const no=(kind=="PV"?"PV-":"SUB-")+yymm+"-"+String(S.seq[k]).padStart(4,"0");
+const r=Object.assign({no,kind,date:TODAY.replace(/-/g,"/"),month:m,lines,total:lines.reduce((a,l)=>a+l.amount,0),name:lines.map(l=>l.name.split(" ")[0]).join(" و")},extra||{});S.receipts.push(r);return r}
+
+function noticeModal(pid){const m=S.cur,D=S.dues[m];const p=P(pid);const ex=D[pid].notice&&S.receipts.find(x=>x.no==D[pid].notice);if(ex)return docModal(ex.no);
+const f=fam(pid).filter(x=>D[x.id]);const sel=new Set(f.filter(x=>rem(D[x.id])>0).map(x=>x.id));
+const others=S.players.filter(x=>D[x.id]&&rem(D[x.id])&&!f.includes(x));
+box(`<h3>إشعار سداد اشتراكات — ${mLabel(m)}</h3><p class="note">${p.mem?"رقم العضوية "+esc(p.mem)+" • ":""}اختار الإخوات اللي هيتسددوا في نفس الإشعار</p>
+<div id="nl">${f.map(x=>{const d=D[x.id];const ca=CLUBACT(d.item);return`<label class="prow" style="cursor:pointer"><input type="checkbox" data-nf="${x.id}" ${sel.has(x.id)?"checked":""} ${rem(d)?"":"disabled"} style="width:20px;height:20px;accent-color:var(--orange)"><div><div class="nm">${esc(x.name)}</div><div class="meta">${esc(ca[0])} • ${esc(ca[1])} • ${esc(gName(x.g))}</div></div><div class="tags">${rem(d)?`<b>${egp(rem(d))}</b>`:'<span class="badge b-green">مسدد</span>'}</div></label>`}).join("")}</div>
+<div class="f" style="margin-top:10px"><label for="nadd">إضافة لاعب تاني لنفس الإشعار</label><select id="nadd"><option value="">—</option>${others.map(x=>`<option value="${x.id}">${esc(x.name)} (${esc(x.mem||x.id)})</option>`).join("")}</select></div>
+<div class="sum" id="nsum"></div>
+<div class="row"><button class="btn o grow" data-act="issueNotice">إصدار الإشعار</button><button class="btn l" data-act="close">إلغاء</button></div>`);
+const upd=()=>{const ids=[...$("#box").querySelectorAll("[data-nf]:checked")].map(i=>i.dataset.nf);const t=ids.reduce((a,i)=>a+rem(D[i]),0);$("#nsum").innerHTML=`<div><span>عدد اللاعبين</span><b>${ids.length}</b></div><div class="t"><span>إجمالي المطلوب</span><span>${egp(t)}</span></div>`};
+$("#box").onchange=(e=>{if(e.target.id=="nadd"&&e.target.value){const x=P(e.target.value),d=D[x.id],ca=CLUBACT(d.item);$("#nl").insertAdjacentHTML("beforeend",`<label class="prow" style="cursor:pointer"><input type="checkbox" data-nf="${x.id}" checked style="width:20px;height:20px;accent-color:var(--orange)"><div><div class="nm">${esc(x.name)}</div><div class="meta">${esc(ca[0])} • ${esc(ca[1])} • ${esc(gName(x.g))}</div></div><div class="tags"><b>${egp(rem(d))}</b></div></label>`);e.target.querySelector(`option[value="${x.id}"]`).remove();e.target.value=""}upd()});upd()}
+
+function docHTML(r){const N=r.kind!="PV";
+const head=`<div class="hd"><b>AT<span>T</span>ACK</b><small>ATTACK SPORTS ACADEMY • أكاديمية التايكوندو • نادي مدينتي الرياضي</small></div>`;
+const rows=r.lines.map((l,i)=>N?`<tr><td>${i+1}</td><td><b>${esc(l.name)}</b><div style="font-size:11.5px;color:#667085">${esc(l.group)}</div></td><td>${esc(l.act)}</td><td>${esc(l.cat)}</td><td class="n">${fmt(l.amount)} ج${l.prev?`<div style="font-size:11px;color:#B54708">شامل متأخرات ${fmt(l.prev)}</div>`:""}</td></tr>`
+:`<tr><td>${i+1}</td><td><b>${esc(l.name)}</b></td><td>${esc(l.pkg)}</td><td class="n">${l.sessions}</td><td>${esc(l.coach||"—")}</td><td class="n">${fmt(l.amount)} ج</td></tr>`).join("");
+if(N)return`<div class="rc">${head}<div class="ttl">إشعار سداد اشتراكات • يُقدَّم لخزينة النادي</div><div class="bd">
+<div class="rkv"><span>رقم الإشعار</span><b>${r.no}</b></div><div class="rkv"><span>تاريخ الإصدار</span><b>${r.date}</b></div><div class="rkv"><span>رقم العضوية بالنادي</span><b>${esc(r.mem||"—")}</b></div><div class="rkv"><span>عن شهر</span><b>${mLabel(r.month)}</b></div>
+<table><thead><tr><th>م</th><th>اللاعب</th><th>النشاط</th><th>فئة الاشتراك</th><th class="n">المبلغ</th></tr></thead><tbody>${rows}</tbody></table>
+<div class="tot"><span>إجمالي المطلوب سداده</span><span>${fmt(r.total)} جنيهاً</span></div><div style="font-size:12.5px;color:#667085">المبلغ كتابةً: ${words(r.total)} جنيهاً فقط لا غير</div>
+<div style="margin-top:12px;background:#FFFAEB;border:1px solid #FEDF89;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.8;color:#93370D"><b>تنبيه:</b> يُقدَّم هذا الإشعار لخزينة نادي مدينتي لسداد الاشتراكات المذكورة. <b>هذا الإشعار ليس إثباتاً للسداد</b>، وإثبات السداد هو الإيصال الصادر من خزينة النادي.</div></div>
+<div class="ft">أكاديمية ATTACK للتايكوندو • نادي مدينتي الرياضي • السداد بيتأكد في سيستم الأكاديمية من تقرير تحصيلات النادي</div></div>`;
+return`<div class="rc">${head}<div class="ttl" style="background:#067647">إيصال استلام نقدية • برايفت وتكثيف</div><div class="bd">
+<div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:1"><div class="rkv"><span>رقم الإيصال</span><b>${r.no}</b></div><div class="rkv"><span>التاريخ</span><b>${r.date}</b></div><div class="rkv"><span>استلمنا من</span><b>ولي أمر ${esc(r.lines.map(l=>l.name.split(" ")[0]).join(" و"))}</b></div><div class="rkv"><span>طريقة الدفع</span><b>${esc(r.method)}</b></div><div class="rkv"><span>المستلم</span><b>${esc(r.by)}</b></div></div>${qr(r.no)}</div>
+<table><thead><tr><th>م</th><th>اللاعب</th><th>الباكدج</th><th class="n">الحصص</th><th>المدرب</th><th class="n">المبلغ</th></tr></thead><tbody>${rows}</tbody></table>
+<div class="tot"><span>إجمالي المبلغ المستلم</span><span>${fmt(r.total)} جنيهاً</span></div><div style="font-size:12.5px;color:#667085">المبلغ كتابةً: ${words(r.total)} جنيهاً فقط لا غير</div>
+<div style="margin-top:12px;background:#ECFDF3;border:1px solid #ABEFC6;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.8;color:#067647"><b>تم السداد:</b> استلمت أكاديمية ATTACK المبلغ المذكور أعلاه نقداً/تحويلاً، و<b>هذا الإيصال إثبات رسمي للسداد</b>. امسح الكود للتحقق من الإيصال.</div>
+<div style="display:flex;gap:16px;margin-top:16px"><div style="flex:1;text-align:center;font-size:12px;color:#667085">توقيع المستلم<div style="border-bottom:1px dotted #98A2B3;height:34px"></div></div><div style="flex:1;text-align:center;font-size:12px;color:#667085">ختم الأكاديمية<div style="border:1.5px dashed #98A2B3;border-radius:50%;width:58px;height:58px;margin:4px auto 0"></div></div></div></div>
+<div class="ft">أكاديمية ATTACK للتايكوندو • البرايفت والتكثيف بيتسددوا للأكاديمية مباشرة</div></div>`}
+function docModal(no){const r=S.receipts.find(x=>x.no==no);if(!r)return;const N=r.kind!="PV";
+const txt=N?`السلام عليكم، ولي أمر ${r.name}\nإشعار سداد اشتراكات أكاديمية ATTACK للتايكوندو عن شهر ${mLabel(r.month)}\nرقم الإشعار: ${r.no}${r.mem?"\nرقم العضوية: "+r.mem:""}\n${r.lines.map(l=>`- ${l.name}: ${l.act} (${l.cat}) ${l.amount} ج`).join("\n")}\nالإجمالي: ${r.total} جنيه\nبرجاء السداد في خزينة نادي مدينتي بتقديم هذا الإشعار. إثبات السداد هو إيصال الخزينة.`
+:`السلام عليكم، ولي أمر ${r.name}\nتم استلام ${r.total} جنيه من حضرتك لأكاديمية ATTACK (برايفت/تكثيف) ✅\nرقم الإيصال: ${r.no}\n${r.lines.map(l=>`- ${l.name}: ${l.pkg} (${l.sessions} حصص) ${l.amount} ج`).join("\n")}\nطريقة الدفع: ${r.method}\nهذا الإيصال إثبات سداد. شكراً لثقتكم 🥋`;
+box(`${docHTML(r)}<div class="row"><a class="btn wa grow" target="_blank" rel="noopener" href="${wa(txt,phoneOf((r.lines.find(l=>l.pid)||{}).pid))}">${ic("whatsapp")} إرسال لولي الأمر واتساب</a><button class="btn l" data-act="copy" data-t="${esc(txt)}">نسخ النص</button><button class="btn l" data-act="close">إغلاق</button></div><p class="note">في النسخة النهائية ${N?"الإشعار":"الإيصال"} بيتبعت PDF على رقم ولي الأمر المسجل.</p>`,(N?"إشعار سداد اشتراكات — ":"إيصال برايفت وتكثيف — ")+r.no)}
+
+function vPriv(){const tot=S.priv.reduce((a,r)=>{const P_=PKG[r.pkg];a.v+=P_[1];a.d+=r.ses.filter(Boolean).length;a.s+=P_[2];return a},{v:0,d:0,s:0});
+const by={};S.priv.forEach(r=>{const k=r.coach||"بدون مدرب";by[k]=(by[k]||0)+PKG[r.pkg][1]*SPLIT.coach});const acad=tot.v*(1-SPLIT.coach);
+return`<h1>البرايفت والتكثيف: ${S.priv.length} باكدج بقيمة ${egp(tot.v)}</h1><p class="sub">اتعمل ${tot.d} حصة من ${tot.s} • نصيب الأكاديمية ${egp(acad)} • السداد للأكاديمية مباشرة، وبيطلع له إيصال استلام</p>
+<div class="row"><span class="grow"></span><button class="btn o" data-act="addPriv">${ic("plus")} إيصال برايفت / تكثيف جديد</button></div>
+<div><div class="tbl-wrap"><table class="t"><thead><tr><th>اللاعب</th><th>الباكدج</th><th class="n">القيمة</th><th>الحصص</th><th>المدرب</th><th>الإيصال</th></tr></thead><tbody>
+${S.priv.map((r,i)=>{const P_=PKG[r.pkg];const dn=r.ses.filter(Boolean).length;return`<tr><td><b>${esc(r.name)}</b></td><td>${esc(P_[0])}</td><td class="n">${fmt(P_[1])}</td><td><div class="pv">${r.ses.map((v,j)=>`<input type="checkbox" ${v?"checked":""} data-act="ps" data-i="${i}" data-j="${j}" aria-label="حصة ${j+1}">`).join("")}</div><span class="note">${dn}/${P_[2]}${dn==P_[2]?" • خلص":""}</span></td><td>${esc(r.coach||"—")}</td>
+<td>${r.doc?`<button class="btn l s" data-act="rc" data-id="${r.doc}">${r.doc}</button>`:r.club?`<span class="badge b-navy">خزينة النادي #${esc(r.club)}</span>`:`<button class="btn o s" data-act="privDoc" data-i="${i}">إصدار إيصال</button>`}</td></tr>`}).join("")}</tbody></table></div>
+<div class="card"><h2>تسوية الشهر</h2><table class="t"><tbody>${Object.entries(by).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${egp(v)}</td></tr>`).join("")}<tr><td><b>نصيب الأكاديمية</b></td><td class="n"><b>${egp(acad)}</b></td></tr>${SPLIT.partners.map(([n,s])=>`<tr><td class="note">— ${n} (${s*100}%)</td><td class="n">${egp(acad*s)}</td></tr>`).join("")}</tbody></table><p class="note">النسب زي الشيت: ٥٠٪ للمدرب و٥٠٪ للأكاديمية، ونصيب الأكاديمية بيتقسم ٤٠٪ و٦٠٪.</p></div></div>`}
+const pline=(n="")=>`<div class="card" style="padding:12px;margin-bottom:8px" data-pl><div class="f"><label>اللاعب</label><input type="text" list="pl" data-pn value="${esc(n)}" placeholder="اكتب اسم اللاعب"></div><div class="row" style="margin:0"><div class="f grow" style="margin:0"><label>الباكدج</label><select data-pp>${PKG.map((x,i)=>`<option value="${i}">${x[0]} — ${fmt(x[1])} ج</option>`).join("")}</select></div><div class="f grow" style="margin:0"><label>المدرب</label><select data-pc><option value="">بدون مدرب</option>${[...new Set([...PCOACHES_X,...GROUPS.map(g=>g[2]).filter(Boolean)])].map(c=>`<option>${c}</option>`).join("")}</select></div></div></div>`;
+function privModal(){box(`<h3>إيصال برايفت / تكثيف جديد</h3><datalist id="pl">${S.players.map(p=>`<option value="${esc(p.name)}">`).join("")}</datalist>
+<div id="plines">${pline()}</div><div class="row"><button class="btn l s" data-act="addLine">${ic("plus",15)} إضافة أخ/أخت</button><button class="btn l s" data-act="addSibs">إضافة إخوات اللاعب الأول</button></div>
+<div class="row"><div class="f grow"><label for="vm">طريقة الدفع</label><select id="vm">${METHODS.map(x=>`<option>${x}</option>`).join("")}</select></div><div class="f grow"><label for="vby">المستلم</label><input type="text" id="vby" value="${esc(UI.user?UI.user.name:"")}"></div></div>
+<div class="sum" id="vsum"></div>
+<div class="row"><button class="btn o grow" data-act="savePriv">حفظ وإصدار إيصال الاستلام</button><button class="btn l" data-act="close">إلغاء</button></div>`);
+const upd=()=>{const L=[...$("#plines").querySelectorAll("[data-pl]")];const t=L.reduce((a,l)=>a+PKG[+l.querySelector("[data-pp]").value][1],0);$("#vsum").innerHTML=`<div><span>عدد اللاعبين</span><b>${L.length}</b></div><div class="t"><span>إجمالي المبلغ المستلم</span><span>${egp(t)}</span></div>`};
+$("#box").onchange=upd;$("#box").oninput=upd;UI._pupd=upd;upd()}
+function vRc(){const t=UI.rt||"AS";const all=S.receipts.filter(r=>(r.kind=="PV")==(t=="PV"));const l=all.filter(r=>!UI.rq||norm(r.lines.map(x=>x.name).join(" ")).includes(norm(UI.rq))||r.no.includes(UI.rq)).slice().reverse();
+return`<h1>الإشعارات والإيصالات</h1><p class="sub">إشعار الاشتراكات بيتقدم لخزينة النادي ومش إثبات سداد • إيصال البرايفت والتكثيف إثبات سداد للأكاديمية</p>
+<div class="row"><button class="btn ${t=="AS"?"":"l"}" data-act="rt" data-k="AS">إشعارات الاشتراكات (${S.receipts.filter(r=>r.kind!="PV").length})</button><button class="btn ${t=="PV"?"":"l"}" data-act="rt" data-k="PV">إيصالات البرايفت والتكثيف (${S.receipts.filter(r=>r.kind=="PV").length})</button></div>
+<div class="filters"><span class="lbl">${ic("search",15)} تصفية</span><input type="search" class="grow" data-ch="rq" value="${esc(UI.rq)}" placeholder="بحث بالرقم أو اسم اللاعب" aria-label="بحث"></div>
+<div class="tbl-wrap"><table class="t"><thead><tr><th>${t=="PV"?"رقم الإيصال":"رقم الإشعار"}</th><th>التاريخ</th><th>اللاعبين</th><th>عن شهر</th><th class="n">المبلغ</th><th>${t=="PV"?"الدفع":"رقم العضوية"}</th><th></th></tr></thead><tbody>${l.map(r=>`<tr><td><b>${r.no}</b></td><td>${r.date}</td><td>${r.lines.map(x=>esc(x.name)).join("<br>")}</td><td>${mLabel(r.month)}</td><td class="n">${fmt(r.total)}</td><td>${esc(t=="PV"?r.method:(r.mem||"—"))}</td><td><button class="btn l s" data-act="rc" data-id="${r.no}">عرض</button></td></tr>`).join("")||`<tr><td colspan="7" class="note">${t=="PV"?"لسه مفيش إيصالات برايفت. اعمل واحد من تابة البرايفت والتكثيف.":"لسه مفيش إشعارات. اعمل إشعار من تابة الاشتراكات بزرار \"إشعار سداد\"."}</td></tr>`}</tbody></table></div>`}
+function qr(t){let h=0;for(const c of t)h=(h*131+c.charCodeAt(0))>>>0;let s="";const N=13;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const f=(x<4&&y<4)||(x>8&&y<4)||(x<4&&y>8);const on=f?(x%3==0||y%3==0||(x%4==1&&y%4==1)):rnd(h+x*17+y*29)>.5;if(on)s+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+return`<svg class="qr" viewBox="-1 -1 15 15" aria-label="كود التحقق"><rect x="-1" y="-1" width="15" height="15" fill="#fff"/><g fill="#00163E">${s}</g></svg>`}
+const TPL=["كود اللاعب","اسم اللاعب","الشهر","المبلغ","طريقة الدفع","ملاحظات"];
+const KIND={conf:["مؤكد: مسدد في الشيت","b-green",1],pay:["سداد جديد","b-green",1],prev:["متأخرات شهر سابق","b-green",1],extra:["اشتراك تاني","b-green",1],priv:["برايفت","b-green",1],drop:["منقطع ودافع: هيرجع نشط","b-amber",1],dup:["مكرر محتمل","b-amber",0],over:["زيادة عن المطلوب","b-amber",0],seen:["اتسجل قبل كده","b-gray",0],nf:["مش موجود في التطبيق","b-red",0]};
+const ACT=[[/برايف/,"priv"],[/متقدم.*متفوقين.*اول/,11],[/متقدم.*متفوقين.*ثان/,12],[/متقدم.*متفوقين.*ثالث/,13],[/متقدم/,[9,10,14]],[/بومزا.*متفوقين.*اول/,17],[/بومزا.*متفوقين.*ثان/,18],[/بومزا.*متفوقين.*ثالث/,20],[/فتنس|فيتنس|لياق/,[21,22,23]],[/بومزا/,[15,16,19]],[/فرق.*متفوقين.*اول/,5],[/فرق.*متفوقين.*ثان/,6],[/فرق.*متفوقين.*ثالث/,7],[/فرق/,[3,4,8]],[/مدرسة/,[0,1,2]]];
+function itemOf(act,cat){const a=String(act).replace(/[أإآ]/g,"ا").replace(/ى/g,"ي");for(const[re,v]of ACT)if(re.test(a))return Array.isArray(v)?v[/اخو|أخو/.test(cat)?1:/نصف|نص/.test(cat)?2:0]:v;return null}
+const toks=s=>String(s||"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ي+/g,"ي").replace(/عبد\s+/g,"عبد").replace(/ابو\s+/g,"ابو").trim().split(/\s+/);
+function matchP(name,mem){const rt=toks(name);let c=S.players.filter(p=>mem&&p.mem==mem&&toks(p.name)[0]==rt[0]);if(c.length==1)return[c[0],"رقم العضوية"];
+c=S.players.filter(p=>{const t=toks(p.name);return t.every((x,i)=>rt[i]==x)});if(c.length==1)return[c[0],"الاسم"];
+c=S.players.filter(p=>{if(p.mem&&mem&&p.mem!=mem)return false;const t=toks(p.name);if(t[0]!=rt[0])return false;let j=0;for(const x of rt)if(x==t[j])j++;return j==t.length});if(c.length==1)return[c[0],"تقريبي: راجع"];return[null,""]}
+const ymd=v=>{if(v instanceof Date)return v.getFullYear()+"-"+String(v.getMonth()+1).padStart(2,"0")+"-"+String(v.getDate()).padStart(2,"0");const m=String(v||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?m[3]+"-"+m[1].padStart(2,"0")+"-"+m[2].padStart(2,"0"):""};
+function parseClub(aoa){const hi=aoa.findIndex(r=>r.some(c=>String(c).trim()=="اسم العضو")&&r.some(c=>String(c).trim()=="قيمة الايصال"));if(hi<0)return null;
+const H=aoa[hi].map(c=>String(c??"").trim());const col=n=>H.indexOf(n);const C={amt:col("قيمة الايصال"),cat:col("فئة الاشتراك"),date:col("تاريخ الأيصال"),rno:col("رقم الايصال"),user:col("اسم المستخدم"),mem:col("رقم العضوية"),name:col("اسم العضو"),act:col("اسم النشاط"),from:col("من فترة")};
+return aoa.slice(hi+1).filter(r=>r[C.name]&&+r[C.amt]>0).map(r=>({name:String(r[C.name]).replace(/\s+/g," ").trim(),amt:+r[C.amt],cat:String(r[C.cat]||""),date:ymd(r[C.date]),rno:String(r[C.rno]||""),user:String(r[C.user]||""),mem:String(r[C.mem]||"").trim(),act:String(r[C.act]||"").trim(),from:ymd(r[C.from])}))}
+function classify(rows){const sim={},seen=new Set();const sd=(pid,m)=>{const k=pid+"|"+m;if(!(k in sim)){const d=(S.dues[m]||{})[pid];sim[k]=d?{paid:d.paid,conf:d.conf||0,src:d.src,tot:dueTot(d),item:d.item}:null}return sim[k]};
+return rows.map(r=>{const o={...r,m:r.from.slice(0,7),half:r.from.slice(8)=="15"};o.item=itemOf(r.act,r.cat);
+if(S.clubRc.includes(r.rno))return{...o,k:"seen"};const[p,how]=matchP(r.name,r.mem);o.p=p;o.how=how;if(!p)return{...o,k:"nf"};
+const dk=p.id+"|"+o.m+"|"+r.amt+"|"+r.act;if(seen.has(dk))return{...o,k:"dup",note:"نفس اللاعب ونفس المبلغ ونفس الفترة: ممكن يكون لأخ/أخت أو اتدفع مرتين"};seen.add(dk);
+if(o.item=="priv")return{...o,k:"priv"};
+let tm=o.m,arr=false;if(!S.dues[o.m]&&S.dues[nextM(o.m)]){tm=nextM(o.m);arr=true}o.tm=tm;
+if(o.item!=null&&PRICES[o.item][1]!=r.amt)o.note=`سعر النادي ${fmt(r.amt)} وفي تابة Price ${fmt(PRICES[o.item][1])}`;
+const s=sd(p.id,tm);
+if(!s){if(!S.dues[tm])return{...o,k:"over",note:"الشهر مش متولد في التطبيق"};return{...o,k:"drop"}}
+if(o.item!=null&&o.item!=s.item&&!o.note)o.note="البند في التطبيق: "+PRICES[s.item][0]+" • في النادي: "+PRICES[o.item][0];
+if(s.src=="sheet"&&s.conf+r.amt<=s.paid){s.conf+=r.amt;return{...o,k:"conf",arr}}
+const rm=s.tot-s.paid;if(r.amt<=rm){s.paid+=r.amt;return{...o,k:arr?"prev":"pay"}}
+if(rm<=0&&o.item!=null&&o.item!=s.item){s.paid+=r.amt;s.tot+=r.amt;return{...o,k:"extra"}}
+return{...o,k:"over"}})}
+function commitClub(rows){let n=0,s=0;const stamp={};rows.filter(r=>KIND[r.k][2]).forEach(r=>{S.clubRc.push(r.rno);const p=r.p,cm="إيصال النادي #"+r.rno;
+if(r.k=="priv"){S.priv.push({id:"PV"+(S.priv.length+1),name:p.name,pkg:4,coach:"",ses:Array(4).fill(false),paid:true,club:r.rno});n++;s+=r.amt;return}
+if(r.k=="drop")reactivate(p.id);
+const d=S.dues[r.tm][p.id];if(!d)return;stamp[r.tm]=1;
+if(r.k=="conf"){d.conf=(d.conf||0)+r.amt;(d.club=d.club||[]).push(r.rno);n++;s+=r.amt;return}
+if(r.k=="extra"){d.extra+=r.amt;d.extraN=r.act}
+if(r.k=="pay"&&r.item!=null&&d.paid==0&&r.item!=d.item){d.item=r.item;d.amount=PRICES[r.item][1]}
+d.paid+=r.amt;d.src="app";d.conf=(d.conf||0)+r.amt;(d.club=d.club||[]).push(r.rno);n++;s+=r.amt});
+Object.keys(stamp).forEach(m=>S.clubMonths[m]=1);return[n,s]}
+const AR_MONTHS=[["يناير",1],["فبراير",2],["مارس",3],["ابريل",4],["أبريل",4],["مايو",5],["يونيه",6],["يونيو",6],["يوليو",7],["اغسطس",8],["أغسطس",8],["سبتمبر",9],["اكتوبر",10],["أكتوبر",10],["نوفمبر",11],["ديسمبر",12]];
+const toEnD=s=>String(s??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+function sheetMonth(name){const n=toEnD(name);const y=(n.match(/20\d\d/)||[])[0];let mo=0;for(const [k,v] of AR_MONTHS)if(n.includes(k))mo=v;return y&&mo?y+"-"+String(mo).padStart(2,"0"):null}
+const COACH_KW=[[/ح ث خ|السيدات/,"شيرين حمادة"],[/حازم/,"حازم"],[/يوسف/,"يوسف نعمان"],[/عبد ?الرحمن/,"احمد عبدالعزيز"],[/فرج/,"محمد فرج"],[/حماد[ةه]/,"محمد حمادة"],[/(^|\s)(علي|على)(\s|$)/,"علي ربيع"]];
+const coachFor=t=>{for(const[re,c]of COACH_KW)if(re.test(t))return c;return""};
+const normP=s=>norm(s).replace(/نصف/g,"نص").replace(/[()0-9]/g,"");
+function priceIdx(name){const n=normP(name);if(!n)return-1;let i=PRICES.findIndex(p=>normP(p[0])==n);return i}
+const cellStr=v=>v==null?"":String(v).trim();
+const p2=n=>String(n).padStart(2,"0");
+function xDate(v,y){if(v instanceof Date)return v.getFullYear()+"-"+p2(v.getMonth()+1)+"-"+p2(v.getDate());if(typeof v=="number"&&v>20000){const d=XLSX.SSF.parse_date_code(v);return d?d.y+"-"+String(d.m).padStart(2,"0")+"-"+String(d.d).padStart(2,"0"):""}
+const s=toEnD(v).trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");m=s.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/);if(m){const yy=m[3]?(m[3].length==2?"20"+m[3]:m[3]):y;return yy+"-"+m[1].padStart(2,"0")+"-"+m[2].padStart(2,"0")}return""}
+const isTrue=v=>v===true||String(v).toUpperCase()=="TRUE";const isFalse=v=>v===false||String(v).toUpperCase()=="FALSE";
+function parseBranch(wb){const months=wb.SheetNames.map(n=>({n,m:sheetMonth(n)})).filter(x=>x.m).sort((a,b)=>a.m.localeCompare(b.m));if(!months.length)return null;
+const pick=UI.bsheet&&months.find(x=>x.n==UI.bsheet)||months[months.length-1];const m=pick.m,y=m.slice(0,4);
+const aoa=XLSX.utils.sheet_to_json(wb.Sheets[pick.n],{header:1,raw:true,defval:""});
+const hi=aoa.findIndex(r=>cellStr(r[0])=="م"&&/^الاس/.test(cellStr(r[1])));if(hi<0)return{err:"مش لاقي صف العناوين (م / الاسم) في تابة "+pick.n};
+const H=aoa[hi].map(cellStr),Dr=(aoa[hi+1]||[]).map(cellStr);const after=(lbl,from=0)=>{for(let i=from;i<H.length;i++)if(H[i]==lbl)return i;return-1};
+const C={st:H.indexOf("الحالة"),item:after("الاشتراك")};C.prev=after("السابق",C.item);C.extra=after("الاضافي",C.item);C.val=after("القيمة",C.item);C.item2=after("البند");C.val2=after("القيمة",C.item2);
+const dl=l=>Dr.findIndex(x=>x.toLowerCase().includes(l));C.belt=dl("درجة الحزام");C.dob=dl("تاريخ الميلاد");C.join=dl("تاريخ الانضمام");C.phone=dl("رقم الهاتف");C.mem=dl("عضوية النادي");C.gms=dl("gms");
+C.pr=dl("اولولية");C.ct=dl("حالة التواصل");C.cdt=dl("تاريخ التواصل");C.rs=dl("سبب الانقطاع");C.res=dl("النتيجة");C.note=dl("ملاحظات الكابتن");
+const lastDateCol=Math.max(3,(H.findIndex(x=>/نسبة/.test(x))>0?H.findIndex(x=>/نسبة/.test(x)):16));
+const EN_D={sunday:0,monday:1,tuesday:2,wednesday:3,thursday:4,friday:5,saturday:6,"الأحد":0,"الاحد":0,"الإثنين":1,"الاثنين":1,"الثلاثاء":2,"الأربعاء":3,"الاربعاء":3,"الخميس":4,"الجمعة":5,"السبت":6};
+const dayNames=row=>[...new Set((row||[]).slice(3,lastDateCol).map(x=>EN_D[cellStr(x).toLowerCase()]).filter(x=>x!==undefined))].sort();
+const readDates=row=>{const out=[];for(let c=2;c<lastDateCol;c++){const d=xDate(row[c],y);if(d&&d.slice(0,7)==m)out.push({c,d})}return out};
+let dates=readDates(aoa[hi+1]||[]),bdays=dayNames(aoa[hi]),lastHdr=aoa[hi];const groups=[],players=[];let grp=null;
+for(let i=hi+2;i<aoa.length;i++){const row=aoa[i];const A=cellStr(row[0]),B=cellStr(row[1]);
+if(B.toUpperCase()=="DATE"){dates=readDates(row);bdays=dayNames(lastHdr);continue}if(A=="م"&&/^الاس/.test(B)){lastHdr=row;continue}if(A=="الكابتن"||A=="البنود"||B=="total")break;if(/اجمالي/.test(A+B))continue;
+const num=/^\d+$/.test(toEnD(A));
+if(!num&&(A||B)&&!/^\d+$/.test(toEnD(B))){const title=(A||B).replace(/\s+/g," ").trim();if(title.length>2){const D=cellStr(row[3]);const ddays=[...new Set(dates.map(x=>new Date(x.d+"T12:00:00Z").getUTCDay()))].sort();grp={title,coach:coachFor(title+" "+D),days:bdays.length?bdays:ddays,dates:dates.length>=3?dates.slice():[],noAtt:dates.length<3};groups.push(grp)}continue}
+if(!num||!B||!grp)continue;
+const att={};grp.dates.forEach(({c,d})=>{if(d>TODAY)return;const v=row[c];if(isTrue(v))att[d]="p";else if(isFalse(v))att[d]="a"});
+const g=k=>k>=0?cellStr(row[k]):"";const it1=g(C.item)||g(C.item2);
+players.push({name:B.replace(/\s+/g," ").trim(),group:grp,status:g(C.st),item:priceIdx(it1),itemName:it1,prev:priceIdx(g(C.prev)),extra:priceIdx(g(C.extra)),val:+String(row[C.val]||row[C.val2]||0).replace(/[^\d.]/g,"")||0,
+phone:g(C.phone).replace(/\D/g,""),mem:g(C.mem).replace(/\.0$/,""),gms:g(C.gms).replace(/\.0$/,""),belt:g(C.belt),dob:xDate(row[C.dob],y)||g(C.dob),join:xDate(row[C.join],y)||g(C.join),att,
+follow:{pr:g(C.pr),ct:g(C.ct),dt:xDate(row[C.cdt],y)||g(C.cdt),rs:g(C.rs),res:[g(C.res),g(C.note)].filter(Boolean).join(" • ")}})}
+let priv=[];const pv=wb.SheetNames.find(n=>/الاضافي والبرايفت|البرايفت/.test(n));
+if(pv){const pa=XLSX.utils.sheet_to_json(wb.Sheets[pv],{header:1,raw:true,defval:""});const ph=pa.findIndex(r=>r.some(c=>cellStr(c)=="اسم اللاعب"));
+if(ph>=0){const PH=pa[ph].map(cellStr);const ci=l=>PH.indexOf(l);const sc=PH.map((x,i)=>/^حصة/.test(x)?i:-1).filter(i=>i>=0);
+for(let i=ph+1;i<pa.length;i++){const r=pa[i];const n=cellStr(r[ci("اسم اللاعب")]);if(!n)continue;const typ=cellStr(r[ci("نوع الاشتراك")]);const tn=normP(typ);
+let k=PKG.findIndex(x=>normP(x[0])==tn);if(k<0&&/اضافي/.test(tn))k=/نص/.test(tn)?7:6;if(k<0){const mm=toEnD(typ).match(/(\d)\s*لاعب\s*(\d)/);if(mm)k=PKG.findIndex(x=>toEnD(x[0]).includes(mm[1]+" لاعب "+mm[2]))}if(k<0)continue;
+const done=Math.min(PKG[k][2],sc.filter(c=>isTrue(r[c])).length);priv.push({name:n.replace(/\s+/g," ").trim(),pkg:k,coach:cellStr(r[ci("اسم المدرب")]),ses:Array.from({length:PKG[k][2]},(_,j)=>j<done),status:cellStr(r[ci("حالة اللاعب")])})}}}
+return{sheet:pick.n,m,months,groups,players,priv,C}}
+function planBranch(P_){const byName=new Map();S.players.forEach(p=>byName.set(norm(p.name),p));const gByTitle=new Map(GROUPS.map(g=>[g[1],g]));
+let nNew=0,nUpd=0,nAtt=0;const seen=new Set();P_.players.forEach(x=>{const k=norm(x.name);if(seen.has(k))return;seen.add(k);if(byName.has(k))nUpd++;else nNew++});
+P_.players.forEach(x=>{nAtt+=Object.keys(x.att).length});
+return{nNew,nUpd,nAtt,nGroupsNew:P_.groups.filter(g=>!gByTitle.has(g.title)).length,people:seen.size,active:new Set(P_.players.filter(x=>x.status!="منقطع").map(x=>norm(x.name))).size}}
+function commitBranch(P_){const m=P_.m;const gByTitle=new Map(GROUPS.map(g=>[g[1],g]));let gn=GROUPS.reduce((a,g)=>Math.max(a,+String(g[0]).replace(/\D/g,"")||0),0);
+P_.groups.forEach((g,i)=>{let G_=gByTitle.get(g.title);if(!G_){G_=["g"+(++gn),g.title,g.coach,0,g.days.length?g.days:[1,3,6],i];GROUPS.push(G_);gByTitle.set(g.title,G_)}else{if(g.days.length)G_[4]=g.days;G_[5]=i}g.gid=G_[0]});
+const byName=new Map();S.players.forEach(p=>byName.set(norm(p.name),p));let pn=S.players.reduce((a,p)=>Math.max(a,+String(p.id).replace(/\D/g,"")||0),0);
+if(!S.months.includes(m)){S.months.push(m);S.months.sort()}S.dues[m]=S.dues[m]||{};const touched=new Set();let ord=0;
+P_.players.forEach(x=>{const k=norm(x.name);let p=byName.get(k);const gid=x.group.gid;const drop=x.status=="منقطع";
+if(!p){p={id:"MD-"+String(++pn).padStart(3,"0"),name:x.name,g:gid,gs:[],item:0,active:!drop};S.players.push(p);byName.set(k,p)}
+if(!touched.has(p.id)){touched.add(p.id);p.g=gid;p.gs=[];p.active=!drop;p.ord=ord++;["phone","mem","gms","belt","dob","join"].forEach(f=>{if(x[f])p[f]=x[f]});if(x.item>=0)p.item=x.item}
+else{if(gid!=p.g&&!p.gs.includes(gid))p.gs.push(gid);if(!drop)p.active=true;["phone","mem","gms"].forEach(f=>{if(!p[f]&&x[f])p[f]=x[f]})}
+Object.entries(x.att).forEach(([d,v])=>{const key=gid+"|"+d;S.att[key]=S.att[key]||{};if(!S.att[key][p.id])S.att[key][p.id]=v});
+if(!drop){const D=S.dues[m];const it=x.item>=0?x.item:(p.item||0);const cur=D[p.id];const appTouched=cur&&((cur.club&&cur.club.length)||cur.notice||cur.src=="app");
+if(!cur){const amount=PRICES[it][1],prev=x.prev>=0?PRICES[x.prev][1]:0,extra=x.extra>=0?PRICES[x.extra][1]:0;D[p.id]={item:it,amount,prev,extra,extraN:x.extra>=0?PRICES[x.extra][0]:"",paid:0,src:"sheet"};if(x.status=="سدد")D[p.id].paid=x.val>0?x.val:amount+prev+extra}
+else if(!appTouched&&touched.has(p.id)&&x.item>=0&&x.item!=cur.item&&cur.src=="sheet"){cur.extra+=PRICES[x.item][1];cur.extraN=PRICES[x.item][0];if(x.status=="سدد")cur.paid+=x.val>0?x.val:PRICES[x.item][1]}}
+if(drop&&!S.follow[p.id]){const f=x.follow;S.follow[p.id]={pr:f.pr||"عادية",ct:CONTACT.includes(f.ct)?f.ct:(f.ct?"تم التواصل":CONTACT[0]),rs:REASONS.includes(f.rs)?f.rs:(f.rs?"أخرى":"—"),res:f.res||"",dt:f.dt||""}}});
+const pv=new Set(S.priv.map(r=>norm(r.name)+"|"+r.pkg));let pk=S.priv.reduce((a,r)=>Math.max(a,+String(r.id).replace(/\D/g,"")||0),0);
+P_.priv.forEach(r=>{const key=norm(r.name)+"|"+r.pkg;if(pv.has(key))return;pv.add(key);S.priv.push({id:"PV"+(++pk),name:r.name,pkg:r.pkg,coach:r.coach,ses:r.ses.length==PKG[r.pkg][2]?r.ses:Array(PKG[r.pkg][2]).fill(false),paid:/سدد/.test(r.status)&&!/لم/.test(r.status),month:m})});
+S.cur=m;log(`استيراد ${P_.sheet}: ${touched.size} لاعب و${P_.groups.length} مجموعة`,"شيت الفرع");save()}
+function branchCard(){const B=UI.bimp;
+if(!B)return`<div class="card"><h2>تحديث اللاعيبة من شيت الفرع</h2><p class="note">نزّل شيت "غياب لاعبي مدينتي" من Google Sheets (File ← Download ← Microsoft Excel) وارفعه هنا. التطبيق بيقرا تابة الشهر: المجموعات والكباتن، واللاعيبة وحالتهم وبنودهم، وأرقام العضوية والتليفونات، والحضور، وتابة البرايفت.</p><div class="drop"><input type="file" id="bf" accept=".xlsx,.xls" aria-label="ملف شيت الفرع"></div></div>`;
+if(B.err)return`<div class="card"><h2>تحديث اللاعيبة من شيت الفرع</h2><div class="issue">${ic("alert")}<div>${esc(B.err)}</div></div><button class="btn l" data-act="clearB">رفع ملف تاني</button></div>`;
+const pl=planBranch(B);
+return`<div class="card"><h2>تحديث اللاعيبة من شيت الفرع: ${esc(B.sheet)}</h2>
+<div class="filters"><span class="lbl">تابة الشهر</span><select data-ch="bsheet" aria-label="تابة الشهر">${B.months.map(x=>`<option ${x.n==B.sheet?"selected":""}>${esc(x.n)}</option>`).join("")}</select></div>
+<div class="grid">${kp("navy","players",B.groups.length,"مجموعة")}${kp("green","check",pl.people,"لاعب ("+pl.active+" نشط)")}${kp("orange","plus",pl.nNew,"لاعب جديد")}${kp("silver","attendance",pl.nAtt,"علامة حضور")}${kp("navy","private",B.priv.length,"باكدج برايفت")}</div>
+<div class="tbl-wrap"><table class="t"><thead><tr><th>المجموعة في الشيت</th><th>الكابتن</th><th>الأيام</th><th class="n">لاعيبة</th></tr></thead><tbody>${B.groups.map(g=>`<tr><td><b>${esc(g.title)}</b></td><td>${g.coach?esc(g.coach):'<span class="badge b-amber">حدده بعدين من صفحة المستخدمين</span>'}</td><td>${g.days.map(d=>DAYN[d]).join("، ")||"—"}</td><td class="n">${B.players.filter(x=>x.group==g).length}</td></tr>`).join("")}</tbody></table></div>
+${B.groups.some(g=>g.noAtt)?`<div class="issue">${ic("alert")}<div>حضور المجموعات دي مش هيتنقل لأن التواريخ اللي في الشيت مش تواريخ ${esc(mLabel(B.m))}: ${esc(B.groups.filter(g=>g.noAtt).map(g=>g.title).join("، "))}. اللاعيبة نفسهم وبنودهم هيتنقلوا عادي، والحضور يتسجل من التطبيق من النهارده.</div></div>`:""}${B.players.some(x=>x.item<0&&x.itemName)?`<div class="issue">${ic("alert")}<div>بنود مش موجودة في الأسعار: ${esc([...new Set(B.players.filter(x=>x.item<0&&x.itemName).map(x=>x.itemName))].join("، "))}. اللاعيبة دي هتاخد البند اللي عليها قبل كده أو "مدرسة".</div></div>`:""}
+<div class="row"><button class="btn o" data-act="commitB">استيراد ${pl.people} لاعب</button><button class="btn l" data-act="clearB">إلغاء</button></div>
+<p class="note">الاستيراد ما بيمسحش حاجة اتسجلت في التطبيق: الحضور والسداد اللي اتسجلوا من التطبيق بيفضلوا زي ما هما.</p></div>`}
+
+function vImp(){const I=UI.imp;const m=S.cur,D=S.dues[m]||{};
+const miss=S.clubMonths[m]?S.players.filter(p=>D[p.id]&&D[p.id].paid>0&&!(D[p.id].conf>0)):[];
+let body="";if(I&&I.type=="club"){const R=I.rows;const cnt=k=>R.filter(r=>r.k==k).length;const okR=R.filter(r=>KIND[r.k][2]),okS=okR.reduce((a,r)=>a+r.amt,0);
+const f=UI.kf||"issues";const L=R.filter(r=>f=="all"||(f=="issues"?["drop","dup","over"].includes(r.k)||r.note||r.how=="تقريبي: راجع":r.k==f));
+body=`<div class="card"><h2>٣. المراجعة: ${R.length} إيصال بإجمالي ${egp(R.reduce((a,r)=>a+r.amt,0))}</h2>
+<div class="grid">${Object.keys(KIND).filter(k=>cnt(k)).map(k=>`<button class="kpi" style="cursor:pointer;text-align:start" data-act="kf" data-k="${k}"><span>${KIND[k][0]}</span><b>${cnt(k)}</b></button>`).join("")}</div>
+<div class="filters"><span class="lbl">${ic("search",15)} تصفية</span><select data-ch="kf" aria-label="عرض"><option value="issues" ${f=="issues"?"selected":""}>اللي محتاج انتباه</option><option value="all" ${f=="all"?"selected":""}>الكل</option>${Object.keys(KIND).filter(k=>cnt(k)).map(k=>`<option value="${k}" ${f==k?"selected":""}>${KIND[k][0]}</option>`).join("")}</select><span class="note">${L.length} صف</span></div>
+<div class="tbl-wrap"><table class="t"><thead><tr><th>في تقرير النادي</th><th>رقم العضوية</th><th>اللاعب في التطبيق</th><th>النشاط</th><th>الفترة</th><th class="n">المبلغ</th><th>النتيجة</th></tr></thead><tbody>${L.slice(0,250).map(r=>`<tr><td><b>${esc(r.name)}</b><div class="note">#${esc(r.rno)} • ${esc(r.date)}</div></td><td>${esc(r.mem)}</td><td>${r.p?esc(r.p.name)+`<div class="note">${r.p.id} • بـ${esc(r.how)}</div>`:"—"}</td><td>${esc(r.act)}<div class="note">${esc(r.cat)}</div></td><td>${r.m?mLabel(r.m):""}${r.half?" (نص شهر)":""}</td><td class="n">${fmt(r.amt)}</td><td><span class="badge ${KIND[r.k][1]}">${KIND[r.k][0]}</span>${r.note?`<div class="note">${esc(r.note)}</div>`:""}</td></tr>`).join("")||`<tr><td colspan="7" class="note">مفيش صفوف في الفلتر ده.</td></tr>`}</tbody></table></div>
+${cnt("nf")?`<p class="note">"مش موجود في التطبيق" = لاعيبة من مجموعات لسه ماتنقلتش للنسخة التجريبية (البومزا والفتنس والسيدات والمجموعات التالتة). في النسخة النهائية كل لاعيبة الفرع هيبقوا موجودين.</p>`:""}
+<div class="row" style="margin-top:12px"><button class="btn o" data-act="commit" ${okR.length?"":"disabled"}>تأكيد تسجيل ${okR.length} إيصال (${egp(okS)})</button><button class="btn l" data-act="clearImp">إلغاء</button></div></div>`}
+else if(I){body=`<div class="card"><h2>٣. المراجعة: ${I.rows.filter(r=>r.ok).length} جاهز للتسجيل، ${I.rows.filter(r=>!r.ok).length} محتاج تصحيح</h2><div class="tbl-wrap"><table class="t"><thead><tr><th>#</th><th>من الملف</th><th>اللاعب في التطبيق</th><th>الشهر</th><th class="n">المبلغ</th><th>النتيجة</th></tr></thead><tbody>${I.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.raw)}</td><td>${r.p?esc(r.p.name)+" ("+r.p.id+")":"—"}</td><td>${esc(r.m)}</td><td class="n">${fmt(r.amt)}</td><td><span class="badge ${r.cls}">${esc(r.msg)}</span></td></tr>`).join("")}</tbody></table></div>
+<div class="row" style="margin-top:12px"><button class="btn o" data-act="commit" ${I.rows.some(r=>r.ok)?"":"disabled"}>تأكيد تسجيل ${I.rows.filter(r=>r.ok).length} دفعة وإصدار الإيصالات</button><button class="btn l" data-act="clearImp">إلغاء</button></div></div>`}
+return`<h1>رفع Excel</h1>${branchCard()}<h2 style="color:var(--navy-d);font-size:18px;margin:20px 0 10px">تقرير تحصيلات النادي</h2><p class="sub">ارفع تقرير التحصيلات زي ما بيطلع من سيستم النادي من غير أي تعديل. التطبيق بيطابق كل إيصال على اللاعب ويسدد اشتراكه.</p>
+<div class="two"><div class="card"><h2>١. ارفع تقرير النادي</h2><div class="drop"><input type="file" id="xf" accept=".xlsx,.xls,.csv" aria-label="ملف Excel"><p class="note">تقرير "إجمالي المبالغ المحصلة لمدرب معين تفصيلي" (xls)</p></div></div>
+<div class="card"><h2>٢. التطبيق بيفهم التقرير إزاي</h2><table class="t"><tbody>
+<tr><td><b>اللاعب</b></td><td>رقم العضوية + الاسم الأول، لأن الإخوات ليهم نفس رقم العضوية. ولو الرقم مش متسجل، بيطابق بالاسم كامل</td></tr>
+<tr><td><b>البند</b></td><td>اسم النشاط + فئة الاشتراك (شهري / خصم الأخوات / نصف شهري)</td></tr>
+<tr><td><b>الشهر</b></td><td>من خانة "من فترة". إيصالات الشهر اللي فات بتسدد خانة السابق</td></tr>
+<tr><td><b>البرايفت</b></td><td>بيروح لتابة البرايفت، مش للاشتراك</td></tr>
+<tr><td><b>التكرار</b></td><td>رقم إيصال النادي بيتحفظ، فلو التقرير اترفع تاني مفيش حاجة بتتسدد مرتين</td></tr></tbody></table>
+<details><summary>أو استخدم قالب بسيط</summary><p class="note">${TPL.join(" • ")}</p><button class="btn l s" data-act="copy" data-t="${esc(TPL.join(",")+"\nMD-001,تميم احمد جمال,2026-11,850,كاش,")}">نسخ رؤوس الأعمدة</button></details></div></div>
+${body}
+${miss.length?`<div class="card"><h2>مراجعة: ${miss.length} لاعب مسدد في التطبيق ومالوش إيصال في تقرير النادي (${mLabel(m)})</h2>${miss.map(p=>`<div class="alert"><div><b>${esc(p.name)}</b><div class="note">${p.id} • ${esc(gName(p.g))} • رقم العضوية ${esc(p.mem||"—")}</div></div><span class="badge b-amber">${egp(D[p.id].paid)}</span></div>`).join("")}<p class="note">ممكن يكون دفع بطريقة تانية، أو اتسجل مسدد في الشيت بالغلط.</p></div>`:""}`}
+function checkRows(rows){return rows.map(o=>{const code=String(o["كود اللاعب"]||"").trim(),name=String(o["اسم اللاعب"]||"").trim();let m=String(o["الشهر"]||S.cur).trim();if(/^\d{4}-\d{1,2}$/.test(m))m=m.slice(0,5)+m.slice(5).padStart(2,"0");
+const amt=+String(o["المبلغ"]||0).replace(/[^\d.]/g,"");const method=String(o["طريقة الدفع"]||"كاش");
+const p=S.players.find(x=>code&&x.id.toLowerCase()==code.toLowerCase())||S.players.find(x=>name&&norm(x.name)==norm(name));
+const r={raw:code||name,p,m,amt,method,ok:false};
+if(!p)return{...r,msg:"لاعب مش موجود",cls:"b-red"};
+const d=(S.dues[m]||{})[p.id];if(!d)return{...r,msg:S.dues[m]?"مالوش مستحقات الشهر ده":"الشهر مش متولد",cls:"b-red"};
+if(!amt)return{...r,msg:"المبلغ فاضي",cls:"b-red"};
+if(!rem(d))return{...r,msg:"مسدد قبل كده: هيتجاهل",cls:"b-gray"};
+if(amt>rem(d))return{...r,msg:`أكبر من المطلوب (${fmt(rem(d))})`,cls:"b-red"};
+return{...r,ok:true,msg:amt<rem(d)?`سداد جزئي، يتبقى ${fmt(rem(d)-amt)}`:"سليم",cls:amt<rem(d)?"b-amber":"b-green"}})}
+
+function vFollow(){const c=coachOf();let l=S.players.filter(p=>!p.active&&inMyGroups(p));const all=l;
+if(UI.fg!="all")l=l.filter(p=>inGroup(p,UI.fg));if(UI.fc!="all")l=l.filter(p=>S.follow[p.id]&&S.follow[p.id].ct==UI.fc);
+const n=k=>all.filter(p=>S.follow[p.id]&&S.follow[p.id].ct==k).length;
+return`<h1>متابعة المنقطعين: ${all.length} لاعب</h1><p class="sub">${n(CONTACT[0])} لسه ماتواصلناش معاهم • ${n("وعد بالعودة")} وعدوا بالعودة • ${S.players.filter(p=>p.back).length} رجعوا</p>
+<div class="filters"><span class="lbl">${ic("search",15)} تصفية</span><select data-ch="fg" aria-label="المجموعة"><option value="all">كل المجموعات</option>${GROUPS.filter(g=>!c||g[2]==c).map(g=>`<option value="${g[0]}" ${g[0]==UI.fg?"selected":""}>${esc(g[1]+(g[2]?" — "+g[2]:""))}</option>`).join("")}</select><select data-ch="fc" aria-label="حالة التواصل"><option value="all">كل حالات التواصل</option>${CONTACT.map(x=>`<option ${x==UI.fc?"selected":""}>${x}</option>`).join("")}</select></div>
+<div class="tbl-wrap"><table class="t"><thead><tr><th>اللاعب</th><th>الأولوية</th><th>حالة التواصل</th><th>سبب الانقطاع</th><th>النتيجة / ملاحظات</th><th>آخر تواصل</th><th></th></tr></thead><tbody>
+${l.map(p=>{const f=S.follow[p.id]||(S.follow[p.id]={pr:"عادية",ct:CONTACT[0],rs:"—",res:"",dt:""});return`<tr><td><b>${esc(p.name)}</b><div class="note">${esc(gName(p.g))}</div></td>
+<td><select data-f="pr" data-id="${p.id}" aria-label="الأولوية">${["عالية","عادية","منخفضة"].map(x=>`<option ${x==f.pr?"selected":""}>${x}</option>`).join("")}</select></td>
+<td><select data-f="ct" data-id="${p.id}" aria-label="حالة التواصل">${CONTACT.map(x=>`<option ${x==f.ct?"selected":""}>${x}</option>`).join("")}</select></td>
+<td><select data-f="rs" data-id="${p.id}" aria-label="السبب">${REASONS.map(x=>`<option ${x==f.rs?"selected":""}>${x}</option>`).join("")}</select></td>
+<td><input type="text" data-f="res" data-id="${p.id}" value="${esc(f.res)}" aria-label="النتيجة"></td><td>${esc(f.dt||"—")}</td>
+<td><a class="btn wa s" target="_blank" href="${wa(`أهلاً بحضرتك، ولي أمر ${p.name}. وحشتنا ${(G(p.g)||[])[2]?"كابتن "+(G(p.g)||[])[2]+" و":""}كل فريق ATTACK 🥋 حابين نطمن عليه ونعرف لو في حاجة نقدر نساعد فيها عشان يرجع التمرين.`,p.phone)}">واتساب</a></td></tr>`}).join("")||`<tr><td colspan="7" class="note">مفيش لاعبين بالفلتر ده.</td></tr>`}</tbody></table></div><p class="note">لما تختار "رجع للتمرين"، اللاعب بيرجع نشط ويتولد له اشتراك الشهر.</p>`}
+
+function vSync(){return`<h1>الربط مع شيت "غياب لاعبي مدينتي"</h1><p class="sub">التطبيق هو المصدر الأساسي، والشيت هيتحدث منه أوتوماتيك</p>
+<div class="two"><div class="card"><h2>الخطوة الجاية: الكتابة في الشيت</h2><p>هنضيف في الشيت كود Google Apps Script بيسحب من التطبيق كل ساعة: الحضور والسداد والإشعارات والإيصالات، ويكتبهم في تابات الشهر بنفس الشكل. التابة "تسجيل لاعب" مش هتتلمس.</p><p class="note">لحد ما الخطوة دي تخلص، لما تعدل حاجة في الشيت نزّله Excel واعمل "تحديث اللاعيبة من شيت الفرع" من صفحة رفع Excel.</p></div>
+<div class="card"><h2>سجل التعديلات</h2>${S.log.slice(0,25).map(l=>`<div class="alert"><div><b>${esc(l.text)}</b><div class="note">${esc(l.by||"")}${l.by?" • ":""}${esc(l.tab||"")} • ${esc(l.t||"")}</div></div></div>`).join("")||'<p class="note">مفيش تعديلات لسه.</p>'}</div></div>`}
+
+const $=s=>document.querySelector(s);
+function box(h,title){const m=h.match(/^\s*<h3>([\s\S]*?)<\/h3>/);let t=title||(m?m[1]:"");let body=m?h.slice(m[0].length):h;let foot="";const i=body.lastIndexOf('<div class="row"');if(i>=0&&body.slice(i).includes('data-act="close"')){const j=body.indexOf("</div>",i);foot=body.slice(i,j+6);body=body.slice(0,i)+body.slice(j+6)}
+$("#box").onchange=null;$("#box").oninput=null;$("#mtitle").innerHTML=t;$("#box").innerHTML=body;$("#mfoot").innerHTML=foot;$("#mfoot").classList.toggle("hidden",!foot);$("#modal").classList.remove("hidden")}
+function close(){$("#modal").classList.add("hidden")}
+function render(){const r=route();if(r=="login"||r=="parent"){$(".layout").classList.add("hidden");$("#solo").classList.remove("hidden");$("#solo").innerHTML=r=="login"?vLogin():vParent();return}
+$(".layout").classList.remove("hidden");$("#solo").classList.add("hidden");$("#solo").innerHTML="";nav();const V={home:vHome,attendance:vAtt,payments:vPay,private:vPriv,receipts:vRc,import:vImp,follow:vFollow,sync:vSync,users:vUsers,parents:vParents}[r];$("#view").innerHTML=V();
+const bf=$("#bf");if(bf)bf.addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{try{UI.bwb=XLSX.read(new Uint8Array(ev.target.result),{type:"array"});UI.bsheet=null;UI.bimp=parseBranch(UI.bwb)||{err:"الملف ده مفيهوش تابات شهور زي \"نوفمبر ٢٠٢٦\". اتأكد إنه شيت الفرع."}}catch(err){UI.bimp={err:"مش قادر أقرا الملف: "+err.message}}render()};rd.readAsArrayBuffer(f)});
+const xf=$("#xf");if(xf)xf.addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{try{const wb=XLSX.read(new Uint8Array(ev.target.result),{type:"array",cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];const aoa=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:true});
+const club=parseClub(aoa);if(club&&club.length){UI.kf="issues";UI.imp={type:"club",rows:classify(club)}}else UI.imp={type:"simple",rows:checkRows(XLSX.utils.sheet_to_json(ws,{defval:""}))};render()}catch(err){toast("مش قادر أقرا الملف. اتأكد إنه xls أو xlsx أو csv")}};rd.readAsArrayBuffer(f)})}
+
+function reactivate(pid){if(!isAdmin())return;const p=P(pid);p.active=true;p.back=true;const m=S.cur;S.dues[m]=S.dues[m]||{};if(!S.dues[m][pid])S.dues[m][pid]={item:p.item,amount:PRICES[p.item][1],prev:0,extra:0,extraN:"",paid:0};if(S.follow[pid])S.follow[pid].ct="رجع للتمرين";log(`${p.name} رجع للتمرين، واتولد له اشتراك ${mLabel(m)}`,"تابة "+mLabel(m))}
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b){if(e.target.id=="modal")close();return}const a=b.dataset.act,id=b.dataset.id;
+if(a=="mark"){const k=UI.g+"|"+UI.date;S.att[k]=S.att[k]||{};S.att[k][id]=b.dataset.v;log(`${P(id).name}: ${{p:"حاضر",a:"غايب",e:"معتذر"}[b.dataset.v]} (${+UI.date.slice(8)}/${+UI.date.slice(5,7)})`,"تابة "+mLabel(S.cur));save();render()}
+if(a=="allp"){const k=UI.g+"|"+UI.date;S.att[k]=S.att[k]||{};S.players.filter(p=>inGroup(p,UI.g)&&p.active).forEach(p=>S.att[k][p.id]="p");log(`${G(UI.g)[1]} ${G(UI.g)[2]}: الكل حاضر`,"تابة "+mLabel(S.cur));save();render()}
+if(a=="grid"){UI.grid=!UI.grid;render()}
+if(a=="back"){reactivate(id);save();render();toast("اللاعب رجع نشط واتولد له اشتراك")}
+if(a=="logout"){logoutLocal();return}
+if(a=="myPw")myPwModal();
+if(a=="saveMyPw"){const o=$("#op").value,n1=$("#np1").value,n2=$("#np2").value;if(n1.length<6){toast("الباسورد الجديد 6 حروف على الأقل","warn");return}if(n1!=n2){toast("الباسورد الجديد مش متطابق","warn");return}rpc("change_my_password",{p_token:TOKEN,p_old:o,p_new:n1}).then(()=>{close();toast("اتغير الباسورد")}).catch(e=>toast(cleanMsg(e),"err"))}
+if(a=="makeLink"||a=="renewLink"){const k=b.dataset.k;const old=S.links[k];S.links[k]={t:rndTok(),on:true,at:TODAY.replace(/-/g,"/")};log(`${a=="renewLink"?"اتغير":"اتعمل"} لينك ولي أمر (${k})`,"روابط أولياء الأمور");save();render();toast(a=="renewLink"?"اتعمل لينك جديد، واللينك القديم بطّل يشتغل":"اتعمل اللينك")}
+if(a=="stopLink"){const k=b.dataset.k;if(S.links[k])S.links[k].on=false;save();render();toast("اللينك اتلغى ومبقاش بيفتح","warn")}
+if(a=="makeAll"){let n=0;families().filter(f=>f.active&&!(S.links[f.k]&&S.links[f.k].on)).forEach(f=>{S.links[f.k]={t:rndTok(),on:true,at:TODAY.replace(/-/g,"/")};n++});save();render();toast(n?`اتعمل ${n} لينك`:"كل العائلات ليها لينكات")}
+if(a=="addUser")userModal();
+if(a=="saveUser"){const name=$("#nn").value.trim(),u=$("#nu").value.trim().toLowerCase(),pw=$("#np").value,role=$("#nr").value,coach=role=="coach"?$("#nc").value.trim():null;
+if(!name||!u||pw.length<4){toast("اكتب الاسم واسم المستخدم وباسورد 4 حروف على الأقل","warn");return}if(role=="coach"&&!coach){toast("اكتب اسم الكابتن زي ما هو في المجموعات","warn");return}
+rpc("user_save",{p_token:TOKEN,p_u:u,p_name:name,p_role:role,p_title:role=="coach"?"مدرب":"إداري",p_coach:coach,p_active:true,p_pass:pw}).then(()=>{close();UI.users=null;render();toast("اتضاف المستخدم. ابعتله الباسورد بنفسك")}).catch(e=>toast(cleanMsg(e),"err"))}
+if(a=="pw"){const u=(UI.users||[]).find(x=>x.u==b.dataset.u);box(`<h3>تغيير باسورد ${esc(u.name)}</h3><div class="f"><label for="npw">الباسورد الجديد</label><input id="npw" dir="ltr" value="${rndTok().slice(0,8)}"></div><p class="note">ابعت الباسورد الجديد لصاحب الحساب بنفسك. هيخرج من على كل الأجهزة ويدخل بالجديد.</p><div class="row"><button class="btn o grow" data-act="savePw" data-u="${esc(u.u)}">حفظ</button><button class="btn l" data-act="close">إلغاء</button></div>`)}
+if(a=="savePw"){const u=(UI.users||[]).find(x=>x.u==b.dataset.u),pw=$("#npw").value;if(pw.length<4){toast("الباسورد 4 حروف على الأقل","warn");return}rpc("user_save",{p_token:TOKEN,p_u:u.u,p_name:u.name,p_role:u.role,p_title:u.title,p_coach:u.coach,p_active:u.active,p_pass:pw}).then(()=>{close();toast("اتغير الباسورد")}).catch(e=>toast(cleanMsg(e),"err"))}
+if(a=="toggleUser"){const u=(UI.users||[]).find(x=>x.u==b.dataset.u);rpc("user_save",{p_token:TOKEN,p_u:u.u,p_name:u.name,p_role:u.role,p_title:u.title,p_coach:u.coach,p_active:!u.active,p_pass:null}).then(()=>{UI.users=null;render();toast(u.active?"الحساب اتوقف":"الحساب اتفعل","warn")}).catch(e=>toast(cleanMsg(e),"err"))}
+if(a=="commitB"){commitBranch(UI.bimp);UI.bimp=null;UI.bwb=null;render();toast("اتنقلت البيانات. بيتحفظ على السيرفر…")}
+if(a=="clearB"){UI.bimp=null;UI.bwb=null;render()}
+if(a=="pay")payModal(id);
+if(a=="close")close();
+if(a=="confirmPay"){const m=S.cur,d=S.dues[m][id],it=+$("#pi").value,amt=+$("#pa").value||0,rn=$("#pr").value.trim();
+d.item=it;d.amount=PRICES[it][1];const r0=rem(d);if(amt<=0||amt>r0){toast("المبلغ لازم يكون بين 1 و"+fmt(r0),"err");return}
+d.paid+=amt;d.src="app";if(rn){(d.club=d.club||[]).push(rn);S.clubRc.push(rn)}log(`سداد خزينة ${P(id).name}: ${fmt(amt)} ج${rn?" (إيصال خزينة #"+rn+")":""}`,"تابة "+mLabel(m));close();save();render();toast("اتسجل السداد")}
+if(a=="notice")noticeModal(id);
+if(a=="issueNotice"){const m=S.cur,D=S.dues[m];const ids=[...$("#box").querySelectorAll("[data-nf]:checked")].map(i=>i.dataset.nf);if(!ids.length){toast("اختار لاعب واحد على الأقل","warn");return}
+const lines=ids.map(i=>{const p=P(i),d=D[i],ca=CLUBACT(d.item);return{pid:i,name:p.name,group:gName(p.g),act:ca[0],cat:ca[1],amount:rem(d),prev:Math.min(d.prev,rem(d))}});
+const mem=P(ids[0]).mem;const r=newDoc("AS",m,lines,{mem});ids.forEach(i=>D[i].notice=r.no);log(`إشعار سداد ${r.no}: ${lines.length} لاعب بإجمالي ${fmt(r.total)} ج`,"خانة الإيصال • تابة "+mLabel(m));save();render();docModal(r.no)}
+if(a=="rc")docModal(id);
+if(a=="rt"){UI.rt=b.dataset.k;render()}
+if(a=="copy"){navigator.clipboard.writeText(b.dataset.t).then(()=>toast("اتنسخ"),()=>toast("النسخ مش متاح هنا","warn"))}
+if(a=="gen"){const m=S.cur,nm=nextM(m);S.dues[nm]={};let c=0;S.players.filter(p=>p.active).forEach(p=>{const d=S.dues[m][p.id];const it=d?d.item:p.item;S.dues[nm][p.id]={item:it,amount:PRICES[it][1],prev:d?rem(d):0,extra:0,extraN:"",paid:0};c++});
+S.months.push(nm);S.cur=nm;log(`اتولدت مستحقات ${mLabel(nm)} لـ ${c} لاعب، والمتأخرات اترحلت`,"تابة جديدة: "+mLabel(nm));save();render();toast(`اتولدت ${c} مستحقات، والمتأخر اترحّل في خانة السابق`)}
+if(a=="ps"){const r=S.priv[+b.dataset.i];r.ses[+b.dataset.j]=b.checked;log(`${r.name}: حصة ${+b.dataset.j+1} ${b.checked?"اتحضرت":"اتلغت"}`,"تابة الاضافي والبرايفت");save();render()}
+if(a=="addPriv")privModal();
+if(a=="addLine"){$("#plines").insertAdjacentHTML("beforeend",pline());UI._pupd&&UI._pupd()}
+if(a=="addSibs"){const n=$("#plines").querySelector("[data-pn]").value.trim();const p=S.players.find(x=>norm(x.name)==norm(n));if(!p){toast("اكتب اسم اللاعب الأول الأول","warn");return}
+const have=[...$("#plines").querySelectorAll("[data-pn]")].map(i=>norm(i.value));const sib=fam(p.id).filter(x=>!have.includes(norm(x.name)));if(!sib.length){toast("مفيش إخوات تانيين بنفس رقم العضوية","warn");return}
+sib.forEach(x=>$("#plines").insertAdjacentHTML("beforeend",pline(x.name)));UI._pupd&&UI._pupd()}
+if(a=="savePriv"){const L=[...$("#plines").querySelectorAll("[data-pl]")].map(l=>({n:l.querySelector("[data-pn]").value.trim(),p:+l.querySelector("[data-pp]").value,c:l.querySelector("[data-pc]").value}));
+if(L.some(x=>!x.n)){toast("اكتب اسم كل لاعب","warn");return}const idx=[];
+const lines=L.map(x=>{S.priv.push({id:"PV"+(S.priv.length+1),name:x.n,pkg:x.p,coach:x.c,ses:Array(PKG[x.p][2]).fill(false),paid:true});idx.push(S.priv.length-1);const pl=S.players.find(q=>norm(q.name)==norm(x.n));return{pid:pl?pl.id:"",name:x.n,pkg:PKG[x.p][0],sessions:PKG[x.p][2],coach:x.c,amount:PKG[x.p][1]}});
+const r=newDoc("PV",S.cur,lines,{method:$("#vm").value,by:$("#vby").value.trim()});idx.forEach(i=>S.priv[i].doc=r.no);
+log(`إيصال برايفت ${r.no}: ${lines.length} لاعب بإجمالي ${fmt(r.total)} ج`,"تابة الاضافي والبرايفت");save();render();docModal(r.no)}
+if(a=="privDoc"){const i=+b.dataset.i,x=S.priv[i];const pl=S.players.find(q=>norm(q.name)==norm(x.name));const r=newDoc("PV",S.cur,[{pid:pl?pl.id:"",name:x.name,pkg:PKG[x.pkg][0],sessions:PKG[x.pkg][2],coach:x.coach,amount:PKG[x.pkg][1]}],{method:"كاش",by:"د. إسماعيل مهران"});x.doc=r.no;log(`إيصال برايفت ${r.no} لـ ${x.name}`,"تابة الاضافي والبرايفت");save();render();docModal(r.no)}
+if(a=="clearImp"){UI.imp=null;render()}
+if(a=="commit"){let n=0,s=0;if(UI.imp.type=="club"){[n,s]=commitClub(UI.imp.rows)}else UI.imp.rows.filter(r=>r.ok).forEach(r=>{const d=S.dues[r.m][r.p.id];d.paid+=r.amt;d.src="app";n++;s+=r.amt});
+log(`رفع Excel: ${n} دفعة بإجمالي ${fmt(s)} ج`,"تابة "+mLabel(S.cur));UI.imp=null;save();render();toast(`اتسجلت ${n} دفعة بإجمالي ${fmt(s)} ج`)}
+if(a=="kf"){UI.kf=b.dataset.k;render()}
+});
+
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.ch){const k=t.dataset.ch;if(k=="cur")S.cur=t.value;else UI[k]=t.value;if(k=="q"||k=="rq"||k=="lq")return;if(k=="bsheet"&&UI.bwb)UI.bimp=parseBranch(UI.bwb);if(k=="am")UI.date=null;render();return}
+if(t.dataset.gc){const g=G(t.dataset.gc);g[2]=t.value;log(`${g[1]}: الكابتن بقى ${t.value||"بدون"}`,"المجموعات");save();render();return}
+if(t.dataset.gd){const g=G(t.dataset.gd),d=+t.dataset.d;g[4]=t.checked?[...new Set([...g[4],d])].sort():g[4].filter(x=>x!=d);if(!g[4].length)g[4]=[d];save();render();return}
+if(t.dataset.f){const f=S.follow[t.dataset.id];f[t.dataset.f]=t.value;f.dt=TODAY;const p=P(t.dataset.id);
+if(t.dataset.f=="ct"&&t.value=="رجع للتمرين"){reactivate(p.id);toast(p.name+" رجع نشط")}else log(`متابعة ${p.name}: ${t.value}`,"خطة استعادة المنقطعين");save();render()}});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.ch=="q"||t.dataset.ch=="rq"||t.dataset.ch=="lq"){UI[t.dataset.ch]=t.value;const pos=t.selectionStart;render();const n=document.querySelector(`[data-ch="${t.dataset.ch}"]`);n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}});
+document.addEventListener("keydown",e=>{if(e.key=="Escape")close()});
+
+document.addEventListener("submit",async e=>{if(e.target.id!="lf")return;e.preventDefault();const u=$("#lu").value.trim().toLowerCase(),pw=$("#lp").value;const bt=$("#lbtn");bt.disabled=true;bt.textContent="جاري الدخول…";
+try{const r=await rpc("login",{p_u:u,p_p:pw});TOKEN=r.token;try{localStorage.setItem(TOKEN_KEY,TOKEN)}catch(_){}const want=r.user.role=="coach"?"attendance":"home";if(location.hash.slice(1)!=want){try{history.replaceState(null,"","#"+want)}catch(_){}}await loadAll();toast("أهلاً "+r.user.name)}
+catch(er){toast(cleanMsg(er),"err");if(bt){bt.disabled=false;bt.textContent="تسجيل الدخول"}}});
+$("#mb").innerHTML=ic("menu",22);$("#mx").innerHTML=ic("x");$("#gsi").innerHTML=ic("search");
+const sbx=on=>{$("#sb").classList.toggle("open",on);$("#ov").classList.toggle("open",on)};
+$("#mb").onclick=()=>sbx(!$("#sb").classList.contains("open"));$("#ov").onclick=()=>sbx(false);$("#nav").addEventListener("click",()=>sbx(false));
+const gs=$("#gs"),gsd=$("#gsd");
+gs.addEventListener("input",()=>{const q=gs.value.trim();if(!q){gsd.classList.add("hidden");return}const c=coachOf();const nq=norm(q);
+const L=S.players.filter(p=>inMyGroups(p)&&(norm(p.name).includes(nq)||p.id.toLowerCase().includes(q.toLowerCase())||(p.mem&&p.mem.startsWith(q)))).slice(0,12);
+gsd.innerHTML=L.length?'<div class="grp">اللاعبون</div>'+L.map(p=>{const d=(S.dues[S.cur]||{})[p.id];const st=!p.active?["منقطع","b-gray"]:d?dStat(d):["—","b-gray"];return`<div class="it" data-gp="${p.id}"><span><b>${esc(p.name)}</b> <small style="color:var(--muted)">${esc(gName(p.g))}</small></span><span class="badge ${st[1]}">${st[0]}</span></div>`}).join(""):'<div class="empty">لا توجد نتائج</div>';gsd.classList.remove("hidden")});
+gsd.addEventListener("click",e=>{const it=e.target.closest("[data-gp]");if(!it)return;const p=P(it.dataset.gp);gsd.classList.add("hidden");gs.value="";
+if(coachOf()||!p.active){UI.g=p.g;if(!p.active&&!coachOf()){location.hash="follow";UI.fg=p.g}else location.hash="attendance"}else{UI.q=p.name;UI.pf="all";UI.pg="all";if(location.hash=="#payments")render();else location.hash="payments"}});
+document.addEventListener("click",e=>{if(!e.target.closest(".gsearch"))gsd.classList.add("hidden")});
+window.addEventListener("hashchange",()=>{if(!location.hash.startsWith("#p-"))UI.pvT=null;render()});render();
+if(location.hash.startsWith("#p-")){}else if(TOKEN)loadAll();
+if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
