@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00163E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ATTACK مدينتي">
+<meta name="robots" content="noindex">
+<title>ATTACK — لوحة مدينتي</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+html,body{margin:0;height:100%;background:#00163E;overflow:hidden}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#F2F4F7}
+#splash{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#00163E;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;transition:opacity .35s}
+#splash b{font-size:34px;letter-spacing:3px;font-weight:900}
+#splash b span{color:#FC6C1D}
+#splash small{opacity:.7;font-size:12px;letter-spacing:2px}
+#splash i{width:28px;height:28px;border:3px solid rgba(255,255,255,.25);border-top-color:#FC6C1D;border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+#splash.gone{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="splash"><b>AT<span>T</span>ACK</b><small>SPORTS ACADEMY • MADINATY</small><i></i></div>
+<script>
+// لوحة أكاديمية مدينتي (Apps Script) ملء الشاشة ومن غير شريط جوجل.
+// لينك ولي الأمر: نفس الصفحة + ?p=الكود
+(function () {
+  var APP = "https://script.google.com/macros/s/AKfycbzUk0B6NUciAKYkSBsPp142k15WNG6OItOFfoeoLjSEsJQO7-cM3uz4pD00dauZdTmA/exec";
+  var q = location.search || "";
+  if (/[?&]p=/.test(q)) {
+    document.title = "متابعة اللاعب — ATTACK";
+  } else {
+    var l = document.createElement("link");
+    l.rel = "manifest"; l.href = "manifest.json";
+    document.head.appendChild(l);
+  }
+  var sp = document.getElementById("splash");
+  var f = document.createElement("iframe");
+  f.src = APP + q;
+  f.title = document.title;
+  f.allow = "clipboard-write";
+  f.onload = function () { setTimeout(function () { sp.className = "gone"; }, 600); };
+  setTimeout(function () { sp.className = "gone"; }, 15000);
+  document.body.appendChild(f);
+})();
+</script>
+</body>
+</html>
