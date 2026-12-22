@@ -22,31 +22,90 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;back
 #splash i{width:28px;height:28px;border:3px solid rgba(255,255,255,.25);border-top-color:#FC6C1D;border-radius:50%;animation:s 1s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
 #splash.gone{opacity:0;pointer-events:none}
+#splash em{display:none;font-style:normal;font-size:14px;opacity:.9;text-align:center;line-height:1.7;padding:0 24px}
+#splash.off i{display:none}
+#splash.off em{display:block}
+#inst{position:fixed;z-index:3;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;background:#00163E;color:#fff;border:1px solid #FC6C1D;border-radius:22px;padding:7px 8px 7px 14px;font:600 13px system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap;max-width:92vw}
+#inst.on{display:flex}
+#inst button{font:inherit;border:0;border-radius:16px;cursor:pointer}
+#inst .go{background:#FC6C1D;color:#fff;padding:5px 12px}
+#inst .x{background:transparent;color:#fff;opacity:.7;padding:4px 6px;font-size:15px}
 </style>
 </head>
 <body>
-<div id="splash"><b>AT<span>T</span>ACK</b><small>SPORTS ACADEMY • MADINATY</small><i></i></div>
+<div id="splash"><b>AT<span>T</span>ACK</b><small>SPORTS ACADEMY • MADINATY</small><i></i><em>مفيش اتصال بالإنترنت 📶<br>اللوحة هتفتح لوحدها أول ما النت يرجع</em></div>
+<div id="inst" role="dialog" aria-label="تثبيت التطبيق"><span id="instTxt">📲 ثبّت لوحة أتاك على الموبايل</span><button class="go" id="instGo" type="button">تثبيت</button><button class="x" id="instX" type="button" aria-label="إغلاق">✕</button></div>
 <script>
 // لوحة أكاديمية مدينتي (Apps Script) ملء الشاشة ومن غير شريط جوجل.
 // لينك ولي الأمر: نفس الصفحة + ?p=الكود
 (function () {
   var APP = "https://script.google.com/macros/s/AKfycbzUk0B6NUciAKYkSBsPp142k15WNG6OItOFfoeoLjSEsJQO7-cM3uz4pD00dauZdTmA/exec";
   var q = location.search || "";
+  var staff = !/[?&][prf]=/.test(q);   // لوحة الإدارة (مش لينك ولي أمر أو تسجيل)
   if (/[?&]p=/.test(q)) {
     document.title = "متابعة اللاعب — ATTACK";
-  } else {
+  }
+  if (staff) {
     var l = document.createElement("link");
     l.rel = "manifest"; l.href = "manifest.json";
     document.head.appendChild(l);
   }
   var sp = document.getElementById("splash");
-  var f = document.createElement("iframe");
-  f.src = APP + q;
-  f.title = document.title;
-  f.allow = "clipboard-write";
-  f.onload = function () { setTimeout(function () { sp.className = "gone"; }, 600); };
-  setTimeout(function () { sp.className = "gone"; }, 15000);
-  document.body.appendChild(f);
+
+  function load() {
+    sp.className = "";
+    var f = document.createElement("iframe");
+    f.src = APP + q;
+    f.title = document.title;
+    f.allow = "clipboard-write";
+    f.onload = function () { setTimeout(function () { sp.className = "gone"; }, 600); };
+    setTimeout(function () { sp.className = "gone"; }, 15000);
+    document.body.appendChild(f);
+  }
+  // من غير نت: رسالة واضحة بدل صفحة خطأ، والتحميل يبدأ لوحده أول ما النت يرجع
+  if (navigator.onLine === false) {
+    sp.className = "off";
+    window.addEventListener("online", function once() { window.removeEventListener("online", once); load(); });
+  } else {
+    load();
+  }
+
+  if (!staff) return;
+
+  // تثبيت كتطبيق (PWA)
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
+  var KEY = "atkInstallHideUntil";
+  function hidden() { try { return Date.now() < +(localStorage.getItem(KEY) || 0); } catch (e) { return false; } }
+  function snooze(days) { try { localStorage.setItem(KEY, String(Date.now() + days * 864e5)); } catch (e) {} }
+  var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  var box = document.getElementById("inst"), go = document.getElementById("instGo"), x = document.getElementById("instX");
+  var deferred = null, timer = null;
+  function show() {
+    if (standalone || hidden()) return;
+    box.className = "on";
+    clearTimeout(timer); timer = setTimeout(function () { box.className = ""; }, 15000);
+  }
+  x.onclick = function () { box.className = ""; snooze(14); };
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); deferred = e;
+    setTimeout(show, 4000);
+  });
+  go.onclick = function () {
+    box.className = "";
+    if (!deferred) { snooze(30); return; }
+    deferred.prompt();
+    deferred.userChoice.then(function (c) { if (c && c.outcome !== "accepted") snooze(14); deferred = null; });
+  };
+  window.addEventListener("appinstalled", function () { box.className = ""; snooze(3650); });
+  // آيفون: مفيش زرار تثبيت تلقائي، فنقول الطريقة مرة واحدة
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone;
+  if (ios && !hidden()) {
+    document.getElementById("instTxt").textContent = "📲 للتثبيت: زرار المشاركة ← «إضافة إلى الشاشة الرئيسية»";
+    go.textContent = "تمام";
+    setTimeout(show, 4000);
+  }
 })();
 </script>
 </body>
