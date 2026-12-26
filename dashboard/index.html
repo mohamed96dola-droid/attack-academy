@@ -72,6 +72,20 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;back
 
   if (!staff) return;
 
+  // علامات الحضور اللي ما اتحفظتش: اللوحة بتسيب نسخة هنا، لأن الآيفون بيمسح تخزين الـ iframe لما التطبيق يتقفل
+  window.addEventListener("message", function (e) {
+    var d = e.data;
+    if (!d || (d.atkDraft !== "set" && d.atkDraft !== "get")) return;
+    if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)) return;
+    var k = String(d.k || "");
+    if (k.indexOf("as_att_draft_v1|") !== 0 || k.length > 200) return;
+    try {
+      if (d.atkDraft === "get") e.source.postMessage({ atkDraft: "val", k: k, v: localStorage.getItem(k) || "" }, e.origin);
+      else if (d.v) { if (String(d.v).length < 200000) localStorage.setItem(k, String(d.v)); }
+      else localStorage.removeItem(k);
+    } catch (err) {}
+  });
+
   // تثبيت كتطبيق (PWA)
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
