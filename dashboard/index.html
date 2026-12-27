@@ -20,8 +20,6 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;back
 #splash b{font-size:19px;font-weight:800;line-height:1.6}
 @media (prefers-reduced-motion:no-preference){#splash img{animation:s 1.1s ease-in-out infinite}}
 @keyframes s{0%,100%{transform:scale(1)}40%{transform:scale(1.12) rotate(-3deg)}}
-/* لينك التسجيل واستكمال البيانات لسه بالكحلي */
-html.nv,html.nv body,html.nv #splash{background:#00163E;color:#fff}html.nv iframe{background:#F2F4F7}
 #splash.gone{opacity:0;pointer-events:none}
 #splash em{display:none;font-style:normal;font-size:16px;font-weight:600;text-align:center;line-height:1.7;padding:0 24px}
 #splash.off b{display:none}#splash.off img{animation:none}
@@ -43,10 +41,6 @@ html.nv,html.nv body,html.nv #splash{background:#00163E;color:#fff}html.nv ifram
   var APP = "https://script.google.com/macros/s/AKfycbzUk0B6NUciAKYkSBsPp142k15WNG6OItOFfoeoLjSEsJQO7-cM3uz4pD00dauZdTmA/exec";
   var q = location.search || "";
   var staff = !/[?&][prf]=/.test(q);   // لوحة الإدارة (مش لينك ولي أمر أو تسجيل)
-  if (/[?&][rf]=/.test(q)) {
-    document.documentElement.className = "nv";
-    document.querySelector('meta[name="theme-color"]').content = "#00163E";
-  }
   if (/[?&]p=/.test(q)) {
     document.title = "متابعة اللاعب — ATTACK";
   }
